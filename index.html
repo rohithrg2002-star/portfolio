@@ -4,30 +4,27 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Alex Carter | Lead Software Engineer & Systems Architect</title>
+  <title>Alex Carter | Lead Software Engineer &amp; Systems Architect</title>
 
   <!-- SEO Meta Tags -->
   <meta name="description"
-    content="Portfolio of Alex Carter, a Lead Software Engineer specializing in high-performance backends, custom Frappe/ERPNext applications, distributed systems, and scalable cloud architectures.">
-  <meta name="keywords"
-    content="Software Engineer, Systems Architect, Frappe, ERPNext, Python, Go, Golang, Kubernetes, Docker, MariaDB, Distributed Systems, Cloud Infrastructure">
+    content="Portfolio of Alex Carter, Lead Software Engineer &amp; Systems Architect specializing in Python, JavaScript, Frappe/ERPNext, and scalable backend infrastructure.">
   <meta name="author" content="Alex Carter">
   <link rel="canonical" href="https://alexcarter.dev/">
 
-  <!-- Open Graph / Facebook -->
+  <!-- Open Graph -->
   <meta property="og:type" content="profile">
-  <meta property="og:title" content="Alex Carter | Lead Software Engineer & Systems Architect">
+  <meta property="og:title" content="Alex Carter | Lead Software Engineer &amp; Systems Architect">
   <meta property="og:description"
-    content="Lead Software Engineer specializing in Python, Go, custom Frappe/ERPNext business systems, high-throughput data pipelines, and cloud native architectures on Kubernetes.">
+    content="I design and ship scalable ERP, backend, and cloud infrastructure.">
   <meta property="og:url" content="https://alexcarter.dev/">
   <meta property="og:image" content="assets/images/profile.jpg">
-  <meta property="og:site_name" content="Alex Carter Portfolio">
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Alex Carter | Lead Software Engineer & Systems Architect">
+  <meta name="twitter:title" content="Alex Carter | Lead Software Engineer &amp; Systems Architect">
   <meta name="twitter:description"
-    content="Lead Software Engineer specializing in Python, Go, custom Frappe/ERPNext business systems, high-throughput data pipelines, and cloud native architectures on Kubernetes.">
+    content="I design and ship scalable ERP, backend, and cloud infrastructure.">
   <meta name="twitter:image" content="assets/images/profile.jpg">
 
   <!-- JSON-LD Structured Data -->
@@ -41,26 +38,23 @@
     "sameAs": [
       "https://github.com",
       "https://linkedin.com"
-    ],
-    "knowsAbout": [
-      "Software Architecture",
-      "Frappe Framework",
-      "ERPNext",
-      "Python",
-      "Go (Golang)",
-      "Kubernetes",
-      "Distributed Systems",
-      "MariaDB Optimization",
-      "Cloud Infrastructure"
     ]
   }
   </script>
 
-  <!-- Vercel Web Analytics -->
+  <!-- Favicon (inline SVG to avoid /favicon.ico 404) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a0a0b'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='sans-serif' font-size='16' font-weight='700' fill='%233b82f6'%3E%26lt;/%26gt;%3C/text%3E%3C/svg%3E">
+
+  <!-- Vercel Web Analytics (skipped on localhost to avoid local 404) -->
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    if (location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+      const s = document.createElement('script');
+      s.defer = true;
+      s.src = '/_vercel/insights/script.js';
+      document.head.appendChild(s);
+    }
   </script>
-  <script defer src="/_vercel/insights/script.js"></script>
 
   <!-- Typography & CSS -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -71,69 +65,46 @@
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/components.css">
-  <link rel="stylesheet" href="index.css">
   <link rel="stylesheet" href="css/sections.css">
 
-  <!-- CDNs for External Libraries (deferred) -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js" defer></script>
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Pinned Icons -->
+  <script src="https://unpkg.com/lucide@1.96.0/dist/umd/lucide.min.js" defer></script>
 </head>
 
 <body>
 
-  <!-- Accessible Skip to Content Link -->
   <a href="#about" class="skip-link">Skip to main content</a>
 
-  <!-- Header -->
   <header class="site-header">
     <div class="container header-inner">
-      <a href="#" class="site-logo">
-        <span>Alex Carter</span>
-        <span class="logo-tag">Staff / Lead</span>
-      </a>
+      <a href="#" class="site-logo">Alex Carter</a>
 
       <nav class="desktop-nav" aria-label="Main Navigation">
         <a href="#about" class="nav-link">About</a>
         <a href="#experience" class="nav-link">Experience</a>
         <a href="#projects" class="nav-link">Projects</a>
         <a href="#skills" class="nav-link">Skills</a>
-        <a href="#lab" class="nav-link">Lab</a>
         <a href="#contact" class="nav-link">Contact</a>
       </nav>
 
       <div class="header-actions">
-        <button id="palette-toggle" class="palette-trigger" title="Command Palette (Ctrl+K)">
-          <i data-lucide="command"></i>
-          <span>Search</span>
-          <kbd>⌘K</kbd>
-        </button>
-
-        <button id="theme-toggle" class="theme-toggle" aria-label="Toggle color theme">
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle color theme">
           <i data-lucide="sun" class="theme-icon-light"></i>
           <i data-lucide="moon" class="theme-icon-dark"></i>
         </button>
 
-        <a href="assets/resume.pdf" class="btn btn-sm btn-secondary" download>
-          <span>Resume</span>
-          <i data-lucide="download" style="width: 14px; height: 14px;"></i>
-        </a>
-
-        <button class="mobile-menu-btn" aria-label="Open mobile menu">
+        <button class="mobile-menu-btn" type="button" aria-label="Open mobile menu">
           <i data-lucide="menu"></i>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Mobile Drawer Overlay -->
   <div class="mobile-drawer-overlay">
     <div class="mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile Navigation">
       <div class="mobile-drawer-header">
         <span class="site-logo">Alex Carter</span>
-        <button class="mobile-drawer-close btn-icon" aria-label="Close menu">
+        <button class="mobile-drawer-close btn-icon" type="button" aria-label="Close menu">
           <i data-lucide="x"></i>
         </button>
       </div>
@@ -142,12 +113,11 @@
         <li><a href="#experience" class="mobile-nav-link">Experience</a></li>
         <li><a href="#projects" class="mobile-nav-link">Projects</a></li>
         <li><a href="#skills" class="mobile-nav-link">Skills</a></li>
-        <li><a href="#lab" class="mobile-nav-link">Lab</a></li>
         <li><a href="#contact" class="mobile-nav-link">Contact</a></li>
       </ul>
       <div class="mobile-drawer-footer">
         <a href="assets/resume.pdf" class="btn btn-primary" download>
-          Download Resume <i data-lucide="download"></i>
+          Resume <i data-lucide="download" style="width: 14px; height: 14px;"></i>
         </a>
       </div>
     </div>
@@ -155,51 +125,40 @@
 
   <main class="content-wrapper" id="main-content">
 
-    <!-- HERO SECTION -->
     <section id="hero" class="hero-section">
-      <canvas id="hero-three-canvas" class="hero-bg-canvas"></canvas>
-
-      <div class="container hero-content">
+      <div class="container">
         <div class="hero-status-pill">
-          <span class="badge badge-neutral">
+          <span class="badge">
             <span class="status-indicator"></span>
-            Available for Staff / Lead Architecture Roles
+            Available for Staff / Lead Roles
           </span>
         </div>
 
         <h1 class="hero-title">Alex Carter</h1>
-
+        <p class="hero-role">Lead Software Engineer &amp; Systems Architect</p>
         <p class="hero-value-prop">
           I design and ship scalable ERP, backend, and cloud infrastructure.
         </p>
 
-        <p class="hero-summary">
-          Lead Software Engineer specializing in Python, Go, custom Frappe/ERPNext business systems, high-throughput data pipelines, and cloud native architectures on Kubernetes.
-        </p>
-
         <div class="hero-actions">
-          <a href="#projects" class="btn btn-primary">
-            View Featured Projects <i data-lucide="arrow-right"></i>
+          <a id="hero-projects-btn" href="#projects" class="btn btn-primary">
+            <span>View Projects</span> <i data-lucide="arrow-right" style="width: 15px; height: 15px;"></i>
           </a>
-          <a href="#contact" class="btn btn-secondary">
-            Get in Touch
+          <a id="hero-resume-btn" href="assets/resume.pdf" class="btn btn-secondary" download>
+            <span>Resume</span> <i data-lucide="download" style="width: 15px; height: 15px;"></i>
           </a>
-          <button id="terminal-toggle" class="terminal-badge-btn" title="Open Interactive CLI Drawer">
-            <i data-lucide="terminal"></i>
-            <span>terminal ( ` )</span>
-          </button>
         </div>
 
         <div class="hero-socials">
-          <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="hero-social-link">
-            <i data-lucide="github"></i>
+          <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="hero-social-link" data-social="github">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
             <span>GitHub</span>
           </a>
-          <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" class="hero-social-link">
-            <i data-lucide="linkedin"></i>
+          <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" class="hero-social-link" data-social="linkedin">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>
             <span>LinkedIn</span>
           </a>
-          <a href="mailto:alex.carter.dev@example.com" class="hero-social-link">
+          <a href="mailto:alex.carter.dev@example.com" class="hero-social-link" data-social="email">
             <i data-lucide="mail"></i>
             <span>alex.carter.dev@example.com</span>
           </a>
@@ -207,705 +166,117 @@
       </div>
     </section>
 
-    <!-- 1. ABOUT SECTION -->
     <section id="about" class="section">
       <div class="container">
         <header class="section-header">
-          <span class="section-label">01 // About</span>
-          <h2 class="section-title">Background & Systems Philosophy</h2>
-          <p class="section-desc">
-            Bridging software architecture with product execution to build resilient, predictable systems.
-          </p>
+          <span class="section-label">About</span>
+          <h2 class="section-title">Background &amp; Focus</h2>
         </header>
         <div id="about-content"></div>
       </div>
     </section>
 
-    <!-- 2. EXPERIENCE SECTION -->
     <section id="experience" class="section">
       <div class="container">
         <header class="section-header">
-          <span class="section-label">02 // Experience</span>
-          <h2 class="section-title">Production Experience</h2>
-          <p class="section-desc">
-            Track record of architecting distributed systems and scaling backend infrastructure under heavy transaction loads.
-          </p>
+          <span class="section-label">Experience</span>
+          <h2 class="section-title">Work History</h2>
         </header>
         <div id="experience-list"></div>
       </div>
     </section>
 
-    <!-- 3. FEATURED PROJECTS SECTION -->
     <section id="projects" class="section">
       <div class="container">
         <header class="section-header">
-          <span class="section-label">03 // Featured Projects</span>
-          <h2 class="section-title">Systems & Architecture</h2>
-          <p class="section-desc">
-            Production-grade systems and open-source projects solving real-world latency, locking, and scaling challenges.
-          </p>
+          <span class="section-label">Projects</span>
+          <h2 class="section-title">Selected Systems</h2>
         </header>
+        <div id="projects-filter" class="projects-filter" role="group" aria-label="Filter projects by technology"></div>
         <div id="projects-grid" class="projects-grid"></div>
       </div>
     </section>
 
-    <!-- 4. SKILLS SECTION -->
     <section id="skills" class="section">
       <div class="container">
         <header class="section-header">
-          <span class="section-label">04 // Skills</span>
-          <h2 class="section-title">Technical Expertise</h2>
-          <p class="section-desc">
-            Core technologies and architectural paradigms applied across enterprise ERP and cloud systems.
-          </p>
+          <span class="section-label">Skills</span>
+          <h2 class="section-title">Technical Stack</h2>
         </header>
         <div id="skills-container"></div>
       </div>
     </section>
 
-    <!-- 5. DEVELOPER LAB SECTION -->
-    <section id="lab" class="section lab-section">
-      <div class="container">
-        <header class="section-header">
-          <span class="section-label">05 // Developer Lab</span>
-          <h2 class="section-title">Interactive Sandboxes & Systems Lab</h2>
-          <p class="section-desc">
-            Interactive sandboxes, runtime tools, and architectural simulators built to demonstrate practical engineering patterns.
-          </p>
-        </header>
-
-        <div class="playground-hub">
-          <!-- Sidebar: Tabs Menu & Achievements Panel -->
-          <div class="playground-sidebar">
-            <div class="playground-tabs">
-              <button class="playground-tab active" data-tab="bug-hunt">
-                <i data-lucide="bug"></i> <span>Bug Hunt</span>
-              </button>
-              <button class="playground-tab" data-tab="api-playground">
-                <i data-lucide="globe"></i> <span>API Playground</span>
-              </button>
-              <button class="playground-tab" data-tab="erp-sandbox">
-                <i data-lucide="layout"></i> <span>Mini ERP Sandbox</span>
-              </button>
-              <button class="playground-tab" data-tab="git-timeline">
-                <i data-lucide="git-branch"></i> <span>Git Career Log</span>
-              </button>
-              <button class="playground-tab" data-tab="how-i-debug">
-                <i data-lucide="activity"></i> <span>How I Debug</span>
-              </button>
-              <button class="playground-tab" data-tab="pipeline-simulator">
-                <i data-lucide="cpu"></i> <span>Build Pipeline</span>
-              </button>
-            </div>
-
-            <!-- Achievements Panel -->
-            <div class="achievements-panel">
-              <div class="achievements-header">
-                <h4><i data-lucide="trophy"></i> Achievements</h4>
-                <span id="achievement-ratio" class="achievement-ratio">0/7</span>
-              </div>
-              <div class="achievements-list" id="achievements-list">
-                <!-- Dynamically loaded in playground.js -->
-              </div>
-            </div>
-          </div>
-
-          <!-- Main Interactive View Area -->
-          <div class="playground-content-panel">
-            
-            <!-- 1. BUG HUNT TAB -->
-            <div class="playground-panel active" id="panel-bug-hunt">
-              <div class="panel-header">
-                <h3>🧩 Interactive Bug Hunt: <span style="color:var(--accent-color);">"Can You Fix This Bug?"</span></h3>
-                <div class="bughunt-stats">
-                  <span>Solved: <strong id="stat-solved">0</strong></span>
-                  <span>Attempts: <strong id="stat-attempts">0</strong></span>
-                  <span>Fastest: <strong id="stat-fastest">0s</strong></span>
-                </div>
-              </div>
-              <p class="panel-intro">
-                Review the broken code block. Select the line with the bug, choose the correct solution below, and run the test suite to verify the fix.
-              </p>
-              
-              <div class="bughunt-difficulty">
-                <button class="diff-btn active" data-diff="easy">Easy (JS)</button>
-                <button class="diff-btn" data-diff="medium">Medium (Python)</button>
-                <button class="diff-btn" data-diff="hard">Hard (JS Async)</button>
-              </div>
-
-              <div class="bughunt-layout">
-                <div class="bughunt-editor-container">
-                  <div class="editor-header">
-                    <span class="editor-title">code_editor.js</span>
-                    <span class="editor-dot"></span>
-                  </div>
-                  <div class="bughunt-code-lines" id="bughunt-code-lines">
-                    <!-- Lines generated dynamically -->
-                  </div>
-                </div>
-
-                <div class="bughunt-actions">
-                  <h4>Select the Solution:</h4>
-                  <ul class="options-list" id="bughunt-options-list">
-                    <!-- Options generated dynamically -->
-                  </ul>
-                  <button id="bughunt-run-btn" class="btn btn-primary" style="margin-top: 15px;">
-                    Run Test Suite <i data-lucide="play" style="width:14px;height:14px;margin-left:6px;display:inline-block;vertical-align:middle;"></i>
-                  </button>
-                </div>
-              </div>
-
-              <div class="bughunt-console">
-                <div class="console-header">Console Output</div>
-                <div class="bughunt-console-output" id="bughunt-console-output">
-                  <span class="console-placeholder">Waiting for execution... Select bug line and fix option.</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- 2. API PLAYGROUND TAB -->
-            <div class="playground-panel" id="panel-api-playground">
-              <div class="panel-header">
-                <h3>🌐 REST API Playground: <span style="color:var(--accent-color);">Mock REST Client</span></h3>
-              </div>
-              <p class="panel-intro">
-                Interact with the portfolio endpoints. Select an endpoint from the dropdown, customize request attributes, and click "Send" to inspect the JSON response structure.
-              </p>
-
-              <div class="api-client">
-                <div class="api-request-bar">
-                  <span class="api-method get" id="api-method-tag">GET</span>
-                  <select id="api-endpoint-select" class="api-endpoint-select">
-                    <option value="GET /api/developer">GET /api/developer</option>
-                    <option value="GET /api/skills">GET /api/skills</option>
-                    <option value="GET /api/projects">GET /api/projects</option>
-                    <option value="GET /api/experience">GET /api/experience</option>
-                    <option value="GET /api/currently-learning">GET /api/currently-learning</option>
-                    <option value="POST /api/contact">POST /api/contact</option>
-                  </select>
-                  <button id="api-send-btn" class="btn btn-primary">Send Request</button>
-                </div>
-
-                <!-- POST Request Body block (initially hidden) -->
-                <div class="api-request-body" id="api-req-body-container" style="display:none; margin-top: 15px;">
-                  <h4>Request JSON Body (Edit details):</h4>
-                  <textarea id="api-req-body-json" rows="4" style="width:100%; font-family:var(--font-mono); background:rgba(0,0,0,0.3); border:1px solid var(--border-color); color:#fff; padding:10px; border-radius:8px; outline:none;">{
-  "name": "Visitor",
-  "email": "visitor@example.com",
-  "message": "Hi Alex, let's connect!"
-}</textarea>
-                </div>
-
-                <div class="api-response-container" style="margin-top: 25px;">
-                  <div class="response-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; border-bottom:1px solid var(--border-color); padding-bottom:8px;">
-                    <h4 style="margin:0;">Response Headers & Body</h4>
-                    <div class="response-metrics" style="font-family:var(--font-mono); font-size:12px; display:flex; gap:16px;">
-                      <span>Status: <strong id="api-res-status" style="color:var(--text-primary);">---</strong></span>
-                      <span>Time: <strong id="api-res-time" style="color:var(--text-primary);">---</strong></span>
-                      <span>Size: <strong id="api-res-size" style="color:var(--text-primary);">---</strong></span>
-                    </div>
-                  </div>
-                  <div class="api-response-body" style="background:#090d16; border:1px solid var(--border-color); border-radius:10px; padding:20px; overflow-x:auto; min-height:180px;">
-                    <pre class="json-code" id="api-json-response" style="margin:0; font-family:var(--font-mono); font-size:13px; color:#a5b4fc; white-space:pre;"><span class="console-placeholder" style="color:var(--text-muted);">Click "Send Request" to trigger API client.</span></pre>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- 3. ERP SANDBOX TAB -->
-            <div class="playground-panel" id="panel-erp-sandbox">
-              <div class="panel-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-                <h3 style="margin:0;">🏢 Mini ERP Workspace: <span style="color:var(--accent-color);">Frappe Desk Mock</span></h3>
-                <span class="erp-badge" style="font-size:10px; background:rgba(99,102,241,0.15); border:1px solid rgba(99,102,241,0.3); padding:4px 8px; border-radius:4px; font-family:var(--font-mono); color:var(--accent-color);">Mini ERP — Built for Portfolio Exploration</span>
-              </div>
-              <p class="panel-intro">
-                Explore a lightweight replica of the Frappe workspace used to manage developer activities, task backlogs, and customer workflows.
-              </p>
-
-              <div class="erp-workspace">
-                <!-- Left Sidebar Navigation -->
-                <div class="erp-sidebar">
-                  <div class="erp-sidebar-title">Modules</div>
-                  <ul class="erp-sidebar-menu">
-                    <li class="erp-nav-item active" data-module="tasks"><i data-lucide="check-square" style="width:14px;height:14px;"></i> Tasks</li>
-                    <li class="erp-nav-item" data-module="issues"><i data-lucide="alert-triangle" style="width:14px;height:14px;"></i> Issues</li>
-                    <li class="erp-nav-item" data-module="customers"><i data-lucide="users" style="width:14px;height:14px;"></i> Customers</li>
-                    <li class="erp-nav-item" data-module="reports"><i data-lucide="bar-chart-2" style="width:14px;height:14px;"></i> Reports</li>
-                  </ul>
-                </div>
-
-                <!-- Workspace Grid -->
-                <div class="erp-main">
-                  <div class="erp-toolbar">
-                    <button class="btn btn-secondary btn-sm" id="erp-create-btn" style="padding:6px 12px; font-size:12px; display:flex; align-items:center; gap:4px;">
-                      <i data-lucide="plus" style="width:12px;height:12px;"></i> Create Doc
-                    </button>
-                    <select id="erp-filter-select" class="erp-filter-select">
-                      <option value="all">Filter: All Records</option>
-                      <option value="Open">Filter: Open</option>
-                      <option value="In Progress">Filter: In Progress</option>
-                      <option value="Closed">Filter: Closed</option>
-                    </select>
-                  </div>
-
-                  <div class="erp-table-container">
-                    <table class="erp-table">
-                      <thead>
-                        <tr id="erp-table-headers">
-                          <!-- Filled in JS -->
-                        </tr>
-                      </thead>
-                      <tbody id="erp-table-body">
-                        <!-- Filled in JS -->
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Create Task Modal overlay (Inner) -->
-              <div id="erp-task-modal" class="erp-modal" style="display:none;">
-                <div class="erp-modal-content">
-                  <div class="erp-modal-header">
-                    <h4>New DocType: Task Form</h4>
-                    <button id="erp-modal-close" class="erp-modal-close-btn">&times;</button>
-                  </div>
-                  <form id="erp-task-form">
-                    <div class="form-group" style="margin-bottom:12px;">
-                      <label for="erp-task-name">Task Name / Description</label>
-                      <input type="text" id="erp-task-name" required placeholder="e.g. Write integration test mocks" style="width:100%; padding:10px; background:rgba(0,0,0,0.3); border:1px solid var(--border-color); border-radius:6px; color:#fff;">
-                    </div>
-                    <div class="form-group" style="margin-bottom:12px;">
-                      <label for="erp-task-project">Project Reference</label>
-                      <input type="text" id="erp-task-project" required placeholder="e.g. Nexis ERP Sync" style="width:100%; padding:10px; background:rgba(0,0,0,0.3); border:1px solid var(--border-color); border-radius:6px; color:#fff;">
-                    </div>
-                    <div class="form-group" style="margin-bottom:16px;">
-                      <label for="erp-task-priority">Priority Level</label>
-                      <select id="erp-task-priority" style="width:100%; padding:10px; background:rgba(0,0,0,0.3); border:1px solid var(--border-color); border-radius:6px; color:#fff; outline:none;">
-                        <option value="High">High</option>
-                        <option value="Medium">Medium</option>
-                        <option value="Low">Low</option>
-                      </select>
-                    </div>
-                    <button type="submit" class="btn btn-primary" style="margin-top:12px; width:100%; justify-content:center;">Submit Doc</button>
-                  </form>
-                </div>
-              </div>
-            </div>
-
-            <!-- 4. GIT TIMELINE TAB -->
-            <div class="playground-panel" id="panel-git-timeline">
-              <div class="panel-header">
-                <h3>🌿 Git Commit Timeline: <span style="color:var(--accent-color);">Career Log</span></h3>
-              </div>
-              <p class="panel-intro">
-                Trace my progression through git commit histories. Each commit represents a milestone in my engineering, architecture, and technology capabilities. Click a commit to review the diff details.
-              </p>
-
-              <div class="git-timeline-layout">
-                <div class="git-commits-list" id="git-commits-list">
-                  <!-- Generated dynamically in playground.js -->
-                </div>
-                <div class="git-commit-detail" id="git-commit-detail">
-                  <!-- Selected commit loaded here -->
-                </div>
-              </div>
-            </div>
-
-            <!-- 5. HOW I DEBUG TAB -->
-            <div class="playground-panel" id="panel-how-i-debug">
-              <div class="panel-header">
-                <h3>🔎 Debugging Workflow Pipeline: <span style="color:var(--accent-color);">Incident Story</span></h3>
-              </div>
-              <p class="panel-intro">
-                Click through each stage of my structured debugging pipeline to view how I approach reproducing, isolating, and resolving production crashes.
-              </p>
-
-              <div class="debug-workflow-container">
-                <div class="debug-pipeline-grid">
-                  <div class="debug-pipeline-stage active" data-stage="stage-bug">
-                    <span class="stage-dot-indicator"></span>
-                    <span class="stage-lbl">Bug Report</span>
-                  </div>
-                  <div class="debug-pipeline-stage" data-stage="stage-repro">
-                    <span class="stage-dot-indicator"></span>
-                    <span class="stage-lbl">Reproduce</span>
-                  </div>
-                  <div class="debug-pipeline-stage" data-stage="stage-logs">
-                    <span class="stage-dot-indicator"></span>
-                    <span class="stage-lbl">Inspect Logs</span>
-                  </div>
-                  <div class="debug-pipeline-stage" data-stage="stage-trace">
-                    <span class="stage-dot-indicator"></span>
-                    <span class="stage-lbl">Trace Code</span>
-                  </div>
-                  <div class="debug-pipeline-stage" data-stage="stage-db">
-                    <span class="stage-dot-indicator"></span>
-                    <span class="stage-lbl">Check DB</span>
-                  </div>
-                  <div class="debug-pipeline-stage" data-stage="stage-cause">
-                    <span class="stage-dot-indicator"></span>
-                    <span class="stage-lbl">Root Cause</span>
-                  </div>
-                  <div class="debug-pipeline-stage" data-stage="stage-fix">
-                    <span class="stage-dot-indicator"></span>
-                    <span class="stage-lbl">Implement Fix</span>
-                  </div>
-                  <div class="debug-pipeline-stage" data-stage="stage-test">
-                    <span class="stage-dot-indicator"></span>
-                    <span class="stage-lbl">Write Tests</span>
-                  </div>
-                  <div class="debug-pipeline-stage" data-stage="stage-checks">
-                    <span class="stage-dot-indicator"></span>
-                    <span class="stage-lbl">Lint Checks</span>
-                  </div>
-                  <div class="debug-pipeline-stage" data-stage="stage-deploy">
-                    <span class="stage-dot-indicator"></span>
-                    <span class="stage-lbl">Deploy CI</span>
-                  </div>
-                  <div class="debug-pipeline-stage" data-stage="stage-verify">
-                    <span class="stage-dot-indicator"></span>
-                    <span class="stage-lbl">Verify</span>
-                  </div>
-                </div>
-
-                <div class="debug-stage-details" id="debug-stage-details">
-                  <h4 id="debug-details-title" style="margin-top:0; color:var(--text-primary);">Incident response detail</h4>
-                  <p id="debug-details-desc" style="color:var(--text-secondary); line-height:1.6; min-height:60px;">Click on any pipeline milestone stage at the top to explore tools.</p>
-                  <div class="debug-details-tools-header" style="font-weight:600; font-size:12px; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;">Primary Tools & Techniques:</div>
-                  <div class="debug-details-tools" id="debug-details-tools" style="display:flex; flex-wrap:wrap; gap:8px;">
-                    <!-- Loaded dynamically -->
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- 6. PIPELINE SIMULATOR TAB -->
-            <div class="playground-panel" id="panel-pipeline-simulator">
-              <div class="panel-header">
-                <h3>⚙ CI/CD Build Pipeline: <span style="color:var(--accent-color);">Deployment Simulator</span></h3>
-              </div>
-              <p class="panel-intro">
-                Trigger a mock container deployment for this portfolio. Run checks, execute specs, and review logs in real-time. (Beware: builds fail occasionally!).
-              </p>
-
-              <div class="pipeline-simulator">
-                <div class="pipeline-trigger-bar" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; flex-wrap:wrap; gap:10px;">
-                  <button id="pipeline-deploy-btn" class="btn btn-primary">Deploy Portfolio</button>
-                  <div class="pipeline-status idle" id="pipeline-status-text">Pipeline Idle</div>
-                </div>
-
-                <div class="pipeline-progress-container">
-                  <div class="pipeline-progress-bar" id="pipeline-progress-bar" style="width: 0%;"></div>
-                </div>
-
-                <div class="pipeline-console">
-                  <div class="console-header">CI Run Terminal Logs</div>
-                  <div class="pipeline-console-logs" id="pipeline-console-logs">
-                    <span class="console-placeholder">Click "Deploy Portfolio" button to initiate build runners.</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-          </div>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- 6. WRITING & OPEN SOURCE SECTION -->
-    <section id="writing" class="section">
-      <div class="container">
-        <header class="section-header">
-          <span class="section-label">06 // Writing & Open Source</span>
-          <h2 class="section-title">Technical Publications & Research</h2>
-          <p class="section-desc">
-            Deep-dive architectural breakdowns, open-source distributed libraries, and engineering writeups.
-          </p>
-        </header>
-
-        <!-- Technical Publications Grid -->
-        <div class="blog-grid" style="margin-bottom: var(--space-12);">
-          <article class="blog-card" tabindex="0">
-            <span class="blog-date">March 12, 2026</span>
-            <h3 class="blog-card-title">Optimizing MariaDB Query Execution in Frappe Framework & ERPNext</h3>
-            <p class="blog-card-excerpt">A deep dive into MariaDB composite indexes, batch query optimization, and bypassing the Frappe ORM safely using PyPika to scale record writes by 85%.</p>
-            <span class="blog-read-more">Read Architecture Notes <i data-lucide="arrow-right"></i></span>
-          </article>
-
-          <article class="blog-card" tabindex="0">
-            <span class="blog-date">February 28, 2026</span>
-            <h3 class="blog-card-title">Scaling High-Throughput APIs to 50k Requests Per Minute</h3>
-            <p class="blog-card-excerpt">Explore concrete architecture strategies: connection pooling, query batching, Redis-backed key invalidation, and decoupling transaction payloads to Celery background workers.</p>
-            <span class="blog-read-more">Read Architecture Notes <i data-lucide="arrow-right"></i></span>
-          </article>
-        </div>
-
-        <!-- Open Source & Performance Index -->
-        <div class="os-grid">
-          <!-- Github Stats -->
-          <div class="os-stats-card">
-            <h3 style="font-size: var(--text-base); font-weight: var(--font-semibold);">GitHub Performance Index</h3>
-            <div class="os-metrics-container">
-              <div class="os-metric">
-                <span class="os-metric-num">482</span>
-                <span class="os-metric-label">Stars Earned</span>
-              </div>
-              <div class="os-metric">
-                <span class="os-metric-num">820+</span>
-                <span class="os-metric-label">Contributions</span>
-              </div>
-              <div class="os-metric">
-                <span class="os-metric-num">34</span>
-                <span class="os-metric-label">Public Repos</span>
-              </div>
-            </div>
-
-            <!-- Mock GitHub Contribution Graph -->
-            <div class="github-calendar">
-              <span class="calendar-title">Engineering Activity (Last 6 Months)</span>
-              <div class="calendar-grid" id="github-calendar-grid">
-                <!-- Dynamically generated days -->
-              </div>
-              <div class="calendar-legend">
-                <span>Less</span>
-                <span class="legend-box level-0"></span>
-                <span class="legend-box level-1"></span>
-                <span class="legend-box level-2"></span>
-                <span class="legend-box level-3"></span>
-                <span class="legend-box level-4"></span>
-                <span>More</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Highlighted Packages/Repositories -->
-          <div class="os-repos-list">
-            <div class="os-repo-item">
-              <div class="os-repo-header">
-                <h4>frappe-fast-sync</h4>
-                <span class="os-stars-badge"><i data-lucide="star"></i> 142</span>
-              </div>
-              <p style="font-size: var(--text-sm); color: var(--text-muted); line-height: var(--leading-normal);">
-                Whitelisted bulk sync controller plugin bypassing standard Frappe insert hooks for 15x write optimization.
-              </p>
-              <div class="os-repo-tags">
-                <span>Python</span><span>Frappe</span><span>MariaDB</span>
-              </div>
-            </div>
-
-            <div class="os-repo-item">
-              <div class="os-repo-header">
-                <h4>raft-lite-go</h4>
-                <span class="os-stars-badge"><i data-lucide="star"></i> 284</span>
-              </div>
-              <p style="font-size: var(--text-sm); color: var(--text-muted); line-height: var(--leading-normal);">
-                Zero-dependency, clean educational implementation of the Raft distributed consensus protocol in Go with Protobuf RPCs.
-              </p>
-              <div class="os-repo-tags">
-                <span>Go</span><span>Protobuf</span><span>Raft</span>
-              </div>
-            </div>
-
-            <div class="os-repo-item">
-              <div class="os-repo-header">
-                <h4>django-cache-bust</h4>
-                <span class="os-stars-badge"><i data-lucide="star"></i> 56</span>
-              </div>
-              <p style="font-size: var(--text-sm); color: var(--text-muted); line-height: var(--leading-normal);">
-                Simple middleware that auto-invalidates Redis cache keys based on database commit hooks.
-              </p>
-              <div class="os-repo-tags">
-                <span>Python</span><span>Django</span><span>Redis</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- 7. CONTACT SECTION -->
     <section id="contact" class="section">
       <div class="container">
         <header class="section-header">
-          <span class="section-label">07 // Contact</span>
-          <h2 class="section-title">Get In Touch</h2>
-          <p class="section-desc">
-            Have an architecture challenge, ERPNext optimization project, or a Staff/Lead engineering opportunity? Let's connect.
-          </p>
+          <span class="section-label">Contact</span>
+          <h2 id="contact-heading" class="section-title">Get in Touch</h2>
         </header>
 
-        <div class="contact-grid">
-          <!-- Availability Info -->
-          <div class="contact-info-card">
-            <div>
-              <h3 style="font-size: var(--text-lg); font-weight: var(--font-semibold); margin-bottom: var(--space-2);">Start a Conversation</h3>
-              <p style="font-size: var(--text-sm); color: var(--text-muted); line-height: var(--leading-relaxed);">
-                I am open to systems architecture consulting, database query auditing, and Staff/Lead engineering roles. Drop a message or reach out directly.
-              </p>
-            </div>
+        <div class="contact-card">
+          <div class="contact-primary">
+            <p id="contact-description" style="margin-bottom: 0;">
+              Open to Staff/Lead engineering roles, systems architecture consulting, and Frappe/ERPNext optimization projects.
+            </p>
 
-            <div>
-              <span class="contact-detail-label">Direct Email</span>
-              <a href="mailto:alex.carter.dev@example.com" class="contact-direct-link">
-                <i data-lucide="mail" style="width: 16px; height: 16px;"></i>
-                <span>alex.carter.dev@example.com</span>
+            <div class="contact-actions">
+              <a id="contact-mailto-btn" href="mailto:alex.carter.dev@example.com" class="btn btn-primary">
+                <i data-lucide="mail" style="width: 15px; height: 15px;"></i>
+                <span>Email Me</span>
               </a>
-            </div>
-
-            <ul class="contact-details-list">
-              <li class="contact-detail-item">
-                <span class="contact-detail-label">Current Location</span>
-                <span class="contact-detail-val">San Francisco, CA (US-Pacific / Remote)</span>
-              </li>
-              <li class="contact-detail-item">
-                <span class="contact-detail-label">Response Time</span>
-                <span class="contact-detail-val">Usually within 24 hours</span>
-              </li>
-              <li class="contact-detail-item">
-                <span class="contact-detail-label">Preferred Channels</span>
-                <span class="contact-detail-val">Email, LinkedIn, GitHub</span>
-              </li>
-            </ul>
-
-            <div style="display: flex; gap: var(--space-3); margin-top: auto; padding-top: var(--space-4); border-top: 1px solid var(--border-subtle);">
-              <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" aria-label="Alex Carter on GitHub">
-                <i data-lucide="github"></i> GitHub
+              <a id="contact-github-link" href="https://github.com" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+                <span>GitHub</span>
               </a>
-              <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" aria-label="Alex Carter on LinkedIn">
-                <i data-lucide="linkedin"></i> LinkedIn
+              <a id="contact-linkedin-link" href="https://linkedin.com" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>
+                <span>LinkedIn</span>
               </a>
             </div>
           </div>
 
-          <!-- Contact Form -->
-          <div class="contact-form-card">
-            <form id="contact-form" class="contact-form" novalidate>
-              <div class="form-row">
-                <div class="form-group">
-                  <label for="contact-name">Full Name <span class="required-mark" aria-hidden="true">*</span></label>
-                  <input type="text" id="contact-name" name="name" class="form-input" required autocomplete="name" placeholder="Sarah Connor" aria-describedby="error-name">
-                  <div id="error-name" class="form-error" role="alert"></div>
-                </div>
-                <div class="form-group">
-                  <label for="contact-email">Email Address <span class="required-mark" aria-hidden="true">*</span></label>
-                  <input type="email" id="contact-email" name="email" class="form-input" required autocomplete="email" placeholder="sarah@company.com" aria-describedby="error-email">
-                  <div id="error-email" class="form-error" role="alert"></div>
-                </div>
-              </div>
-
-              <div class="form-group">
-                <label for="contact-subject">Topic / Subject <span class="required-mark" aria-hidden="true">*</span></label>
-                <select id="contact-subject" name="subject" class="form-select" required aria-describedby="error-subject">
-                  <option value="">Select an inquiry topic...</option>
-                  <option value="architecture">Systems Architecture Consulting</option>
-                  <option value="frappe">Frappe / ERPNext Database Optimization</option>
-                  <option value="lead-role">Staff / Lead Engineering Role</option>
-                  <option value="technical">General Technical Discussion</option>
-                </select>
-                <div id="error-subject" class="form-error" role="alert"></div>
-              </div>
-
-              <div class="form-group">
-                <label for="contact-message">Message <span class="required-mark" aria-hidden="true">*</span></label>
-                <textarea id="contact-message" name="message" class="form-textarea" rows="5" required placeholder="Tell me about your tech stack, system requirements, or project timeline..." aria-describedby="error-message"></textarea>
-                <div id="error-message" class="form-error" role="alert"></div>
-              </div>
-
-              <button type="submit" class="btn btn-primary" style="width: fit-content;">
-                <span>Send Message</span>
-                <i data-lucide="send" style="width: 14px; height: 14px;"></i>
-              </button>
-            </form>
-
-            <div id="contact-success-state" class="contact-success-state" role="status" aria-live="polite">
-              <div class="success-icon-wrap">
-                <i data-lucide="check-circle" style="width: 28px; height: 28px;"></i>
-              </div>
-              <h3 class="success-title">Message Received!</h3>
-              <p class="success-desc">
-                Thank you for reaching out. Your message has been sent, and I will get back to you within 24 hours.
-              </p>
-              <button type="button" id="contact-reset-btn" class="btn btn-secondary btn-sm">
-                Send Another Message
-              </button>
-            </div>
+          <div class="contact-meta-row">
+            <span>
+              <strong>Email</strong>
+              <span class="contact-email-line">
+                <a id="contact-email-display" href="mailto:alex.carter.dev@example.com">alex.carter.dev@example.com</a>
+                <button id="contact-copy-btn" class="copy-email-btn" type="button" aria-label="Copy email address">
+                  <i data-lucide="copy" style="width: 12px; height: 12px;"></i>
+                  <span>Copy</span>
+                </button>
+              </span>
+            </span>
+            <span><strong>Location</strong> <span id="contact-location-display">San Francisco, CA / Remote</span></span>
           </div>
         </div>
       </div>
     </section>
 
-
   </main>
 
-  <!-- Interactive Terminal Drawer -->
-  <div id="terminal-drawer">
-    <div class="terminal-header">
-      <div class="terminal-dots">
-        <span class="dot close"></span>
-        <span class="dot minimize"></span>
-        <span class="dot maximize"></span>
-      </div>
-      <div class="terminal-title">bash - developer@alex-carter-portfolio:~</div>
-      <button id="terminal-drawer-close" aria-label="Close Terminal"><i data-lucide="x"></i></button>
-    </div>
-    <div class="terminal-body" id="terminal-output">
-      <div class="terminal-welcome">
-        Welcome to Alex's interactive CLI portfolio v2.0.0.<br>
-        Type <span class="term-highlight">help</span> to list available commands.<br><br>
-      </div>
-      <div class="terminal-command-line">
-        <span class="terminal-prompt">guest@alex-carter:~$</span>
-        <input type="text" id="terminal-input" autofocus autocomplete="off" spellcheck="false">
-      </div>
-    </div>
-  </div>
-
-  <!-- Command Palette Modal -->
-  <div id="command-palette">
-    <div class="palette-box">
-      <div class="palette-search-container">
-        <i data-lucide="search" class="palette-search-icon"></i>
-        <input type="text" id="palette-search-input" placeholder="Type a command or search portfolio..."
-          autocomplete="off">
-        <span class="palette-esc-tip">ESC</span>
-      </div>
-      <div class="palette-results" id="palette-results-list">
-        <!-- Dynamically filled with search results -->
-      </div>
-    </div>
-  </div>
-
-  <!-- Accessible Case Study Modal Dialog -->
   <div id="case-study-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-hidden="true">
     <div class="modal-dialog">
       <header class="modal-header">
         <div class="modal-title-group">
           <span class="badge badge-accent">Architecture Case Study</span>
         </div>
-        <button class="btn-icon" data-modal-close aria-label="Close dialog">
+        <button class="btn-icon" type="button" data-modal-close aria-label="Close dialog">
           <i data-lucide="x"></i>
         </button>
       </header>
-      <div class="modal-body" id="modal-case-study-body">
-        <!-- Rendered dynamically by js/render.js -->
-      </div>
+      <div class="modal-body" id="modal-case-study-body"></div>
     </div>
   </div>
 
-  <!-- Modern Accessible Footer -->
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p class="footer-meta">&copy; 2026 Alex Carter. Designed with restraint, built with precision.</p>
+      <p id="footer-copyright" class="footer-meta">&copy; 2026 Alex Carter.</p>
       <div class="footer-links">
-        <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="footer-link">GitHub</a>
-        <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" class="footer-link">LinkedIn</a>
-        <a href="rss.xml" class="footer-link">RSS</a>
-        <a href="sitemap.xml" class="footer-link">Sitemap</a>
-        <a href="admin.html" class="footer-link" title="Open Admin Panel">Admin</a>
-        <button class="back-to-top" aria-label="Back to top">
+        <a id="footer-github-link" href="https://github.com" target="_blank" rel="noopener noreferrer" class="footer-link">GitHub</a>
+        <a id="footer-linkedin-link" href="https://linkedin.com" target="_blank" rel="noopener noreferrer" class="footer-link">LinkedIn</a>
+        <a id="footer-sitemap-link" href="sitemap.xml" class="footer-link">Sitemap</a>
+        <button class="back-to-top" type="button" aria-label="Back to top">
           <span>Top</span>
           <i data-lucide="arrow-up" style="width: 14px; height: 14px;"></i>
         </button>
@@ -913,7 +284,6 @@
     </div>
   </footer>
 
-  <!-- Modular App Entrypoint -->
   <script type="module" src="js/main.js"></script>
 </body>
 

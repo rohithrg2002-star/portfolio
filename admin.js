@@ -1,12 +1,10 @@
 /**
- * Admin Panel Application Controller (ES Module)
- * Manages dynamic content editing, master section toggles, feature switches,
- * live previewing, and zero-code content.js / JSON export.
+ * Admin Control Center Controller (ES Module)
+ * Manages all portfolio content, section headers/titles, per-tile visibility,
+ * SEO metadata, passcode updates, live localStorage sync, and content.js/JSON export.
  */
 
 import {
-  CONTENT,
-  DEFAULT_FEATURE_FLAGS,
   getActiveContent,
   getActiveFeatureFlags,
   saveActiveContent,
@@ -17,35 +15,34 @@ import {
 let currentContent = null;
 let currentFlags = null;
 
+function escapeHtml(value) {
+  if (value === null || value === undefined) return '';
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 document.addEventListener('DOMContentLoaded', () => {
-  // 1. Initialize Authentication Gate
   initAuth();
 
-  // 2. Load active state from localStorage or defaults
   currentContent = getActiveContent();
   currentFlags = getActiveFeatureFlags();
 
-  // 3. Setup Navigation Tabs
   initTabs();
-
-  // 4. Populate All Tab Views
   renderTogglesTab();
   renderHeroTab();
   renderAboutTab();
   renderExperienceTab();
   renderProjectsTab();
   renderSkillsTab();
-  renderWritingTab();
   renderContactTab();
   renderDeployTab();
 
-  // 5. Global Save Button in Topbar
-  const btnSaveAll = document.getElementById('btn-save-all');
-  btnSaveAll?.addEventListener('click', () => {
-    saveAllData();
-  });
+  document.getElementById('btn-save-all')?.addEventListener('click', saveAllData);
 
-  // 6. Initialize Lucide Icons
   if (window.lucide && typeof window.lucide.createIcons === 'function') {
     window.lucide.createIcons();
   }
@@ -62,7 +59,6 @@ function initAuth() {
   const loginError = document.getElementById('login-error');
   const btnLogout = document.getElementById('btn-logout');
 
-  // Check existing session
   const isAuthenticated = sessionStorage.getItem('portfolio_admin_auth') === 'true';
   if (isAuthenticated) {
     loginOverlay.style.display = 'none';
@@ -72,13 +68,12 @@ function initAuth() {
     adminPanel.style.display = 'none';
   }
 
-  // Handle Login
   loginForm?.addEventListener('submit', (e) => {
     e.preventDefault();
     const entered = passcodeInput.value.trim();
     const storedPass = localStorage.getItem('portfolio_admin_passcode') || 'admin123';
 
-    if (entered === storedPass || entered === 'admin123') {
+    if (entered === storedPass) {
       sessionStorage.setItem('portfolio_admin_auth', 'true');
       loginOverlay.style.display = 'none';
       adminPanel.style.display = 'flex';
@@ -91,7 +86,6 @@ function initAuth() {
     }
   });
 
-  // Handle Logout
   btnLogout?.addEventListener('click', () => {
     sessionStorage.removeItem('portfolio_admin_auth');
     adminPanel.style.display = 'none';
@@ -100,7 +94,7 @@ function initAuth() {
       passcodeInput.value = '';
       passcodeInput.focus();
     }
-    showToast('Logged out of Admin Panel.');
+    showToast('Logged out of Admin Control Center.');
   });
 }
 
@@ -108,47 +102,59 @@ function initAuth() {
    TABS NAVIGATION
    ========================================================================== */
 function initTabs() {
-  const sidebarItems = document.querySelectorAll('.sidebar-item');
+  const sidebarItems = [...document.querySelectorAll('.sidebar-item')];
   const tabViews = document.querySelectorAll('.admin-tab-view');
 
-  sidebarItems.forEach(item => {
-    item.addEventListener('click', () => {
-      const tabKey = item.getAttribute('data-tab');
+  function activateTab(item) {
+    const tabKey = item.getAttribute('data-tab');
 
-      sidebarItems.forEach(i => i.classList.remove('active'));
-      tabViews.forEach(v => v.classList.remove('active'));
+    sidebarItems.forEach(i => {
+      const isCurrent = i === item;
+      i.classList.toggle('active', isCurrent);
+      i.setAttribute('aria-selected', isCurrent ? 'true' : 'false');
+    });
+    tabViews.forEach(v => v.classList.remove('active'));
+    document.getElementById(`view-${tabKey}`)?.classList.add('active');
 
-      item.classList.add('active');
-      const targetView = document.getElementById(`view-${tabKey}`);
-      if (targetView) targetView.classList.add('active');
+    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+      window.lucide.createIcons();
+    }
+  }
 
-      if (window.lucide && typeof window.lucide.createIcons === 'function') {
-        window.lucide.createIcons();
+  sidebarItems.forEach((item, idx) => {
+    item.addEventListener('click', () => activateTab(item));
+    item.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        const next = sidebarItems[(idx + 1) % sidebarItems.length];
+        next.focus();
+        activateTab(next);
+      } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        const prev = sidebarItems[(idx - 1 + sidebarItems.length) % sidebarItems.length];
+        prev.focus();
+        activateTab(prev);
       }
     });
   });
 }
 
 /* ==========================================================================
-   TAB 1: TOGGLES & VISIBILITY
+   TAB 1: VISIBILITY, SECTION HEADERS & UI TOGGLES
    ========================================================================== */
 function renderTogglesTab() {
   const secContainer = document.getElementById('sections-toggles-grid');
+  const headersContainer = document.getElementById('section-headers-grid');
   const featContainer = document.getElementById('features-toggles-grid');
-  const labContainer = document.getElementById('lab-toggles-grid');
+  if (!secContainer || !headersContainer || !featContainer) return;
 
-  if (!secContainer || !featContainer || !labContainer) return;
-
-  // 1. Sections Configuration
   const sectionsConfig = [
-    { id: 'hero', name: 'Hero Section', desc: 'Main headline, bio summary, CTAs, and background.' },
-    { id: 'about', name: 'About Section', desc: 'Narrative bio and 4 key metric cards.' },
-    { id: 'experience', name: 'Experience Section', desc: 'Vertical career timeline with metric impact bullets.' },
-    { id: 'projects', name: 'Projects Section', desc: 'Production systems cards and case studies.' },
-    { id: 'skills', name: 'Skills Section', desc: 'Grouped technical competency chips.' },
-    { id: 'lab', name: 'Developer Lab Section', desc: 'Interactive sandboxes, runtime tools, and simulators.' },
-    { id: 'writing', name: 'Writing & Open Source', desc: 'Technical publications and GitHub packages.' },
-    { id: 'contact', name: 'Contact Section', desc: 'Contact inquiry form and direct communication channels.' }
+    { id: 'hero', name: 'Hero Section', desc: 'Name, role, value statement, and primary CTAs.' },
+    { id: 'about', name: 'About Section', desc: 'Background biography and location/status card.' },
+    { id: 'experience', name: 'Experience Section', desc: 'Work history cards and impact bullets.' },
+    { id: 'projects', name: 'Projects Section', desc: '2-column project tiles and case studies.' },
+    { id: 'skills', name: 'Skills Section', desc: 'Grouped technical skill tiles.' },
+    { id: 'contact', name: 'Contact Section', desc: 'Direct mailto CTA and social links.' }
   ];
 
   secContainer.innerHTML = sectionsConfig.map(s => {
@@ -156,26 +162,98 @@ function renderTogglesTab() {
     return `
       <div class="toggle-card">
         <div class="toggle-card-info">
-          <span class="toggle-card-title">${s.name}</span>
-          <span class="toggle-card-desc">${s.desc}</span>
+          <span class="toggle-card-title">${escapeHtml(s.name)}</span>
+          <span class="toggle-card-desc">${escapeHtml(s.desc)}</span>
         </div>
         <label class="toggle-switch">
-          <input type="checkbox" data-toggle-type="sections" data-toggle-key="${s.id}" ${isChecked ? 'checked' : ''}>
+          <input type="checkbox" data-toggle-type="sections" data-toggle-key="${escapeHtml(s.id)}" ${isChecked ? 'checked' : ''}>
           <span class="toggle-slider"></span>
         </label>
       </div>
     `;
   }).join('');
 
-  // 2. Features Configuration
+  const headerSections = [
+    { id: 'about', name: 'About' },
+    { id: 'experience', name: 'Experience' },
+    { id: 'projects', name: 'Projects' },
+    { id: 'skills', name: 'Skills' },
+    { id: 'contact', name: 'Contact' }
+  ];
+
+  headersContainer.innerHTML = headerSections.map(s => {
+    const secData = currentContent.sections?.[s.id] || {};
+    const titleVal = s.id === 'contact' ? (currentContent.contact?.heading || secData.title || s.name) : (secData.title || '');
+    const vis = currentFlags.sectionHeaders?.[s.id] || { showLabel: true, showTitle: true };
+    return `
+      <div class="section-header-row" data-sec-id="${escapeHtml(s.id)}">
+        <div class="section-header-name">${escapeHtml(s.name)}</div>
+        <label class="admin-field">
+          <span class="admin-label">Small Label</span>
+          <input type="text" class="admin-input sec-label-input" value="${escapeHtml(secData.label || s.name)}">
+        </label>
+        <label class="admin-field">
+          <span class="admin-label">Section Title</span>
+          <input type="text" class="admin-input sec-title-input" value="${escapeHtml(titleVal)}">
+        </label>
+        <div class="section-header-switches">
+          <label class="inline-toggle-label">
+            <span>Label</span>
+            <span class="toggle-switch">
+              <input type="checkbox" class="sec-show-label" ${vis.showLabel !== false ? 'checked' : ''}>
+              <span class="toggle-slider"></span>
+            </span>
+          </label>
+          <label class="inline-toggle-label">
+            <span>Title</span>
+            <span class="toggle-switch">
+              <input type="checkbox" class="sec-show-title" ${vis.showTitle !== false ? 'checked' : ''}>
+              <span class="toggle-slider"></span>
+            </span>
+          </label>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('btn-save-section-headers')?.addEventListener('click', () => {
+    currentContent.sections = currentContent.sections || {};
+    currentFlags.sectionHeaders = currentFlags.sectionHeaders || {};
+
+    headersContainer.querySelectorAll('.section-header-row').forEach(row => {
+      const secId = row.getAttribute('data-sec-id');
+      const label = row.querySelector('.sec-label-input').value.trim();
+      const title = row.querySelector('.sec-title-input').value.trim();
+      const showLabel = row.querySelector('.sec-show-label').checked;
+      const showTitle = row.querySelector('.sec-show-title').checked;
+
+      currentContent.sections[secId] = { label, title };
+      if (secId === 'contact') {
+        currentContent.contact = currentContent.contact || {};
+        currentContent.contact.heading = title;
+        setValue('contact-heading', title);
+      }
+      currentFlags.sectionHeaders[secId] = { showLabel, showTitle };
+    });
+
+    saveActiveContent(currentContent);
+    saveActiveFeatureFlags(currentFlags);
+    showToast('Section labels, titles, and header visibility saved.');
+  });
+
   const featuresConfig = [
-    { id: 'threeBackground', name: 'Three.js Animated Canvas', desc: 'Subtle floating code particles in hero background.' },
-    { id: 'commandPalette', name: 'Command Palette (⌘K / Ctrl+K)', desc: 'Instant keyboard shortcut navigation dialog.' },
-    { id: 'terminalDrawer', name: 'Interactive CLI Drawer ( ` )', desc: 'Bottom terminal drawer with full command suite.' },
-    { id: 'caseStudyModal', name: 'Case Study Modals', desc: 'Deep-dive architectural problem/solution dialogs.' },
-    { id: 'themeToggle', name: 'Theme Switcher', desc: 'Dark and light mode toggle button in header.' },
-    { id: 'resumeDownload', name: 'Resume Download Buttons', desc: 'Quick resume download links in nav and hero.' },
-    { id: 'availabilityBadge', name: 'Live Availability Pill', desc: 'Pulsing green status indicator in hero section.' }
+    { id: 'availabilityBadge', name: 'Hero Availability Pill', desc: 'Green availability badge above hero name.' },
+    { id: 'heroProjectsBtn', name: 'Hero Projects Button', desc: 'Primary CTA button linking to #projects.' },
+    { id: 'resumeDownload', name: 'Resume Download Buttons', desc: 'Resume PDF links in hero and mobile drawer.' },
+    { id: 'heroSocials', name: 'Hero Social Row', desc: 'GitHub, LinkedIn, and Email links in hero.' },
+    { id: 'aboutMeta', name: 'About Location & Status Box', desc: 'Side metadata box in the About section.' },
+    { id: 'projectThumbnails', name: 'Project Card Thumbnails', desc: '16:9 cover images inside project tiles.' },
+    { id: 'caseStudyModal', name: 'Case Study Modals', desc: 'Case Study buttons and modal dialogs on projects.' },
+    { id: 'contactSocials', name: 'Contact Social Buttons', desc: 'GitHub and LinkedIn buttons in Contact card.' },
+    { id: 'themeToggle', name: 'Theme Switcher', desc: 'Light/Dark theme toggle button in header.' },
+    { id: 'footer', name: 'Site Footer', desc: 'Show or hide the entire bottom footer.' },
+    { id: 'footerSitemap', name: 'Footer Sitemap Link', desc: 'Show sitemap.xml link in the footer.' },
+    { id: 'footerBackToTop', name: 'Footer Top Button', desc: 'Show the Back to Top button in the footer.' }
   ];
 
   featContainer.innerHTML = featuresConfig.map(f => {
@@ -183,44 +261,17 @@ function renderTogglesTab() {
     return `
       <div class="toggle-card">
         <div class="toggle-card-info">
-          <span class="toggle-card-title">${f.name}</span>
-          <span class="toggle-card-desc">${f.desc}</span>
+          <span class="toggle-card-title">${escapeHtml(f.name)}</span>
+          <span class="toggle-card-desc">${escapeHtml(f.desc)}</span>
         </div>
         <label class="toggle-switch">
-          <input type="checkbox" data-toggle-type="features" data-toggle-key="${f.id}" ${isChecked ? 'checked' : ''}>
+          <input type="checkbox" data-toggle-type="features" data-toggle-key="${escapeHtml(f.id)}" ${isChecked ? 'checked' : ''}>
           <span class="toggle-slider"></span>
         </label>
       </div>
     `;
   }).join('');
 
-  // 3. Lab Modules Configuration
-  const labConfig = [
-    { id: 'bugHunt', name: 'Bug Hunt Simulator', desc: 'Interactive code diagnosis and assertion suite.' },
-    { id: 'apiPlayground', name: 'API Latency Inspector', desc: 'Simulated endpoint test client with JSON response viewer.' },
-    { id: 'erpSandbox', name: 'Mini ERP Sandbox', desc: 'Mock Frappe desk simulating document status transitions.' },
-    { id: 'gitTimeline', name: 'Git Career Log', desc: 'Simulated git log CLI displaying commit history with diffs.' },
-    { id: 'howIDebug', name: 'How I Debug Flowchart', desc: 'Diagnostic steps from incident triage to post-mortem.' },
-    { id: 'pipelineSimulator', name: 'CI/CD Build Pipeline', desc: 'Simulated multi-stage container deployment runner.' }
-  ];
-
-  labContainer.innerHTML = labConfig.map(m => {
-    const isChecked = currentFlags.labModules?.[m.id] !== false;
-    return `
-      <div class="toggle-card">
-        <div class="toggle-card-info">
-          <span class="toggle-card-title">${m.name}</span>
-          <span class="toggle-card-desc">${m.desc}</span>
-        </div>
-        <label class="toggle-switch">
-          <input type="checkbox" data-toggle-type="labModules" data-toggle-key="${m.id}" ${isChecked ? 'checked' : ''}>
-          <span class="toggle-slider"></span>
-        </label>
-      </div>
-    `;
-  }).join('');
-
-  // Attach change listener to all toggles
   document.querySelectorAll('input[data-toggle-type]').forEach(input => {
     input.addEventListener('change', () => {
       const type = input.getAttribute('data-toggle-type');
@@ -231,7 +282,7 @@ function renderTogglesTab() {
       currentFlags[type][key] = isEnabled;
 
       saveActiveFeatureFlags(currentFlags);
-      showToast(`${key} toggle ${isEnabled ? 'enabled' : 'disabled'}.`);
+      showToast(`${key} ${isEnabled ? 'shown' : 'hidden'}.`);
     });
   });
 }
@@ -246,10 +297,10 @@ function renderHeroTab() {
   const { profile = {}, hero = {} } = currentContent;
 
   setValue('hero-name', profile.name || '');
-  setValue('hero-role-tag', profile.roleTag || '');
-  setValue('hero-title', profile.title || '');
+  setValue('hero-role-tag', profile.roleTag || profile.title || '');
   setValue('hero-value-prop', hero.valueProp || '');
-  setValue('hero-summary', hero.summary || '');
+  setValue('hero-projects-cta', hero.projectsCtaText || 'View Projects');
+  setValue('hero-resume-cta', hero.resumeCtaText || 'Resume');
   setValue('hero-availability', profile.availability || '');
   setValue('hero-location', profile.location || '');
   setValue('hero-email', profile.email || '');
@@ -263,7 +314,7 @@ function renderHeroTab() {
     currentContent.profile = currentContent.profile || {};
     currentContent.profile.name = getValue('hero-name');
     currentContent.profile.roleTag = getValue('hero-role-tag');
-    currentContent.profile.title = getValue('hero-title');
+    currentContent.profile.title = getValue('hero-role-tag');
     currentContent.profile.availability = getValue('hero-availability');
     currentContent.profile.location = getValue('hero-location');
     currentContent.profile.email = getValue('hero-email');
@@ -271,9 +322,11 @@ function renderHeroTab() {
     currentContent.profile.github = getValue('hero-github');
     currentContent.profile.linkedin = getValue('hero-linkedin');
 
-    currentContent.hero = currentContent.hero || {};
-    currentContent.hero.valueProp = getValue('hero-value-prop');
-    currentContent.hero.summary = getValue('hero-summary');
+    currentContent.hero = {
+      valueProp: getValue('hero-value-prop'),
+      projectsCtaText: getValue('hero-projects-cta') || 'View Projects',
+      resumeCtaText: getValue('hero-resume-cta') || 'Resume'
+    };
 
     saveActiveContent(currentContent);
     showToast('Profile & Hero settings saved.');
@@ -281,76 +334,26 @@ function renderHeroTab() {
 }
 
 /* ==========================================================================
-   TAB 3: ABOUT & KEY STATS
+   TAB 3: ABOUT
    ========================================================================== */
 function renderAboutTab() {
   const form = document.getElementById('form-about');
-  const statsGrid = document.getElementById('stats-editor-grid');
-  if (!form || !statsGrid) return;
+  if (!form) return;
 
-  const about = currentContent.about || { paragraphs: [], stats: [] };
+  const about = currentContent.about || { paragraphs: [] };
   setValue('about-paragraphs', (about.paragraphs || []).join('\n\n'));
-
-  // Render 4 Stat Editors
-  const stats = about.stats || [];
-  statsGrid.innerHTML = stats.map((s, idx) => `
-    <div class="item-row" style="margin-bottom: 0;">
-      <div style="font-weight: var(--font-semibold); font-size: var(--text-xs); color: var(--accent); margin-bottom: var(--space-3); text-transform: uppercase;">
-        Stat Card #${idx + 1}
-      </div>
-      <div class="form-2col" style="grid-template-columns: 1fr 1fr 1fr;">
-        <div>
-          <label class="admin-label">Metric Value</label>
-          <input type="text" class="admin-input stat-val-input" data-stat-idx="${idx}" value="${s.value || ''}">
-        </div>
-        <div>
-          <label class="admin-label">Unit (Optional)</label>
-          <input type="text" class="admin-input stat-unit-input" data-stat-idx="${idx}" value="${s.unit || ''}" placeholder="e.g. req/min">
-        </div>
-        <div>
-          <label class="admin-label">Label</label>
-          <input type="text" class="admin-input stat-label-input" data-stat-idx="${idx}" value="${s.label || ''}">
-        </div>
-      </div>
-      <div style="margin-top: var(--space-3);">
-        <label class="admin-label">Detail Description</label>
-        <input type="text" class="admin-input stat-detail-input" data-stat-idx="${idx}" value="${s.detail || ''}">
-      </div>
-    </div>
-  `).join('');
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-
-    const rawParagraphs = getValue('about-paragraphs');
-    const paragraphs = rawParagraphs.split('\n\n').map(p => p.trim()).filter(Boolean);
-
-    const updatedStats = [];
-    document.querySelectorAll('.stat-val-input').forEach((input, idx) => {
-      const unitInput = document.querySelector(`.stat-unit-input[data-stat-idx="${idx}"]`);
-      const labelInput = document.querySelector(`.stat-label-input[data-stat-idx="${idx}"]`);
-      const detailInput = document.querySelector(`.stat-detail-input[data-stat-idx="${idx}"]`);
-
-      updatedStats.push({
-        value: input.value.trim(),
-        unit: unitInput ? unitInput.value.trim() : '',
-        label: labelInput ? labelInput.value.trim() : '',
-        detail: detailInput ? detailInput.value.trim() : ''
-      });
-    });
-
-    currentContent.about = {
-      paragraphs,
-      stats: updatedStats
-    };
-
+    const paragraphs = getValue('about-paragraphs').split('\n\n').map(p => p.trim()).filter(Boolean);
+    currentContent.about = { paragraphs };
     saveActiveContent(currentContent);
-    showToast('About & Performance Stats saved.');
+    showToast('About section saved.');
   });
 }
 
 /* ==========================================================================
-   TAB 4: EXPERIENCE TIMELINE
+   TAB 4: EXPERIENCE TIMELINE (WITH PER-ITEM VISIBILITY)
    ========================================================================== */
 function renderExperienceTab() {
   const container = document.getElementById('experience-items-container');
@@ -363,47 +366,55 @@ function renderExperienceTab() {
     container.innerHTML = list.map((exp, idx) => `
       <div class="item-row exp-item" data-idx="${idx}">
         <div class="item-row-header">
-          <span class="item-row-title">${exp.role || 'New Position'} @ ${exp.company || 'Company'}</span>
-          <button type="button" class="btn-remove-item btn-del-exp" data-idx="${idx}">
-            <i data-lucide="trash-2"></i> Delete
-          </button>
-        </div>
-
-        <div class="form-2col" style="margin-bottom: var(--space-4);">
-          <div>
-            <label class="admin-label">Role Title</label>
-            <input type="text" class="admin-input exp-role" value="${exp.role || ''}">
-          </div>
-          <div>
-            <label class="admin-label">Company Name</label>
-            <input type="text" class="admin-input exp-company" value="${exp.company || ''}">
+          <span class="item-row-title">${escapeHtml(exp.role || 'New Position')} @ ${escapeHtml(exp.company || 'Company')}</span>
+          <div class="item-row-actions">
+            <label class="inline-toggle-label">
+              <span>Visible</span>
+              <span class="toggle-switch">
+                <input type="checkbox" class="exp-visible" ${exp.visible !== false ? 'checked' : ''}>
+                <span class="toggle-slider"></span>
+              </span>
+            </label>
+            <button type="button" class="btn-remove-item btn-del-exp" data-idx="${idx}">
+              <i data-lucide="trash-2"></i> Delete
+            </button>
           </div>
         </div>
 
         <div class="form-2col" style="margin-bottom: var(--space-4);">
-          <div>
-            <label class="admin-label">Period (e.g. 2023 — Present)</label>
-            <input type="text" class="admin-input exp-period" value="${exp.period || ''}">
-          </div>
-          <div>
-            <label class="admin-label">Location</label>
-            <input type="text" class="admin-input exp-location" value="${exp.location || ''}">
-          </div>
+          <label class="admin-field">
+            <span class="admin-label">Role Title</span>
+            <input type="text" class="admin-input exp-role" value="${escapeHtml(exp.role || '')}">
+          </label>
+          <label class="admin-field">
+            <span class="admin-label">Company Name</span>
+            <input type="text" class="admin-input exp-company" value="${escapeHtml(exp.company || '')}">
+          </label>
         </div>
 
-        <div style="margin-bottom: var(--space-4);">
-          <label class="admin-label">Impact Bullets (One achievement bullet per line)</label>
-          <textarea class="admin-textarea exp-bullets" rows="4">${(exp.bullets || []).join('\n')}</textarea>
+        <div class="form-2col" style="margin-bottom: var(--space-4);">
+          <label class="admin-field">
+            <span class="admin-label">Period</span>
+            <input type="text" class="admin-input exp-period" value="${escapeHtml(exp.period || '')}">
+          </label>
+          <label class="admin-field">
+            <span class="admin-label">Location</span>
+            <input type="text" class="admin-input exp-location" value="${escapeHtml(exp.location || '')}">
+          </label>
         </div>
 
-        <div>
-          <label class="admin-label">Tech Chips (Comma Separated)</label>
-          <input type="text" class="admin-input exp-skills" value="${(exp.skills || []).join(', ')}">
-        </div>
+        <label class="admin-field" style="margin-bottom: var(--space-4);">
+          <span class="admin-label">Impact Bullets (One per line)</span>
+          <textarea class="admin-textarea exp-bullets" rows="4">${escapeHtml((exp.bullets || []).join('\n'))}</textarea>
+        </label>
+
+        <label class="admin-field">
+          <span class="admin-label">Tech Chips (Comma Separated)</span>
+          <input type="text" class="admin-input exp-skills" value="${escapeHtml((exp.skills || []).join(', '))}">
+        </label>
       </div>
     `).join('');
 
-    // Attach Delete handlers
     container.querySelectorAll('.btn-del-exp').forEach(btn => {
       btn.addEventListener('click', () => {
         const idx = parseInt(btn.getAttribute('data-idx'), 10);
@@ -423,12 +434,13 @@ function renderExperienceTab() {
   btnAdd?.addEventListener('click', () => {
     currentContent.experience = currentContent.experience || [];
     currentContent.experience.unshift({
-      role: "Staff Systems Engineer",
-      company: "Acme Corp",
-      period: "2026 — Present",
-      location: "San Francisco, CA",
-      bullets: ["Architected scalable microservices, cutting response latency by 50%."],
-      skills: ["Python", "Go", "Kubernetes", "Docker"]
+      visible: true,
+      role: "Software Engineer",
+      company: "Company Name",
+      period: "2024 — Present",
+      location: "Remote",
+      bullets: ["Describe a measurable engineering contribution."],
+      skills: ["Python", "JavaScript", "Frappe", "ERPNext"]
     });
     renderList();
     showToast('New position added to top.');
@@ -437,16 +449,15 @@ function renderExperienceTab() {
   btnSave?.addEventListener('click', () => {
     const updated = [];
     container.querySelectorAll('.exp-item').forEach(card => {
-      const role = card.querySelector('.exp-role').value.trim();
-      const company = card.querySelector('.exp-company').value.trim();
-      const period = card.querySelector('.exp-period').value.trim();
-      const location = card.querySelector('.exp-location').value.trim();
-      const rawBullets = card.querySelector('.exp-bullets').value;
-      const bullets = rawBullets.split('\n').map(b => b.trim()).filter(Boolean);
-      const rawSkills = card.querySelector('.exp-skills').value;
-      const skills = rawSkills.split(',').map(s => s.trim()).filter(Boolean);
-
-      updated.push({ role, company, period, location, bullets, skills });
+      updated.push({
+        visible: card.querySelector('.exp-visible').checked,
+        role: card.querySelector('.exp-role').value.trim(),
+        company: card.querySelector('.exp-company').value.trim(),
+        period: card.querySelector('.exp-period').value.trim(),
+        location: card.querySelector('.exp-location').value.trim(),
+        bullets: card.querySelector('.exp-bullets').value.split('\n').map(b => b.trim()).filter(Boolean),
+        skills: card.querySelector('.exp-skills').value.split(',').map(s => s.trim()).filter(Boolean)
+      });
     });
 
     currentContent.experience = updated;
@@ -456,7 +467,7 @@ function renderExperienceTab() {
 }
 
 /* ==========================================================================
-   TAB 5: FEATURED PROJECTS & CASE STUDIES
+   TAB 5: PROJECTS & CASE STUDIES (WITH PER-TILE VISIBILITY)
    ========================================================================== */
 function renderProjectsTab() {
   const container = document.getElementById('projects-items-container');
@@ -469,86 +480,88 @@ function renderProjectsTab() {
     container.innerHTML = list.map((proj, idx) => `
       <div class="item-row proj-item" data-idx="${idx}">
         <div class="item-row-header">
-          <span class="item-row-title">${proj.title || 'Untitled Project'} (${proj.category || 'General'})</span>
-          <button type="button" class="btn-remove-item btn-del-proj" data-idx="${idx}">
-            <i data-lucide="trash-2"></i> Delete
-          </button>
-        </div>
-
-        <div class="form-2col" style="margin-bottom: var(--space-4);">
-          <div>
-            <label class="admin-label">Project Title</label>
-            <input type="text" class="admin-input proj-title" value="${proj.title || ''}">
-          </div>
-          <div>
-            <label class="admin-label">Category</label>
-            <input type="text" class="admin-input proj-category" value="${proj.category || 'ERP / Systems'}">
+          <span class="item-row-title">${escapeHtml(proj.title || 'Untitled Project')} (${escapeHtml(proj.category || 'General')})</span>
+          <div class="item-row-actions">
+            <label class="inline-toggle-label">
+              <span>Visible</span>
+              <span class="toggle-switch">
+                <input type="checkbox" class="proj-visible" ${proj.visible !== false ? 'checked' : ''}>
+                <span class="toggle-slider"></span>
+              </span>
+            </label>
+            <button type="button" class="btn-remove-item btn-del-proj" data-idx="${idx}">
+              <i data-lucide="trash-2"></i> Delete
+            </button>
           </div>
         </div>
 
         <div class="form-2col" style="margin-bottom: var(--space-4);">
-          <div>
-            <label class="admin-label">Badge Tag (e.g. Featured System)</label>
-            <input type="text" class="admin-input proj-badge" value="${proj.badge || ''}">
-          </div>
-          <div>
-            <label class="admin-label">My Role</label>
-            <input type="text" class="admin-input proj-role" value="${proj.role || 'Lead Systems Architect'}">
-          </div>
+          <label class="admin-field">
+            <span class="admin-label">Project Title</span>
+            <input type="text" class="admin-input proj-title" value="${escapeHtml(proj.title || '')}">
+          </label>
+          <label class="admin-field">
+            <span class="admin-label">Category</span>
+            <input type="text" class="admin-input proj-category" value="${escapeHtml(proj.category || 'ERP / Frappe')}">
+          </label>
         </div>
 
-        <div style="margin-bottom: var(--space-4);">
-          <label class="admin-label">Card Summary Description</label>
-          <textarea class="admin-textarea proj-summary" rows="2">${proj.summary || ''}</textarea>
+        <label class="admin-field" style="margin-bottom: var(--space-4);">
+          <span class="admin-label">My Role</span>
+          <input type="text" class="admin-input proj-role" value="${escapeHtml(proj.role || '')}">
+        </label>
+
+        <label class="admin-field" style="margin-bottom: var(--space-4);">
+          <span class="admin-label">Card Summary Description</span>
+          <textarea class="admin-textarea proj-summary" rows="2">${escapeHtml(proj.summary || '')}</textarea>
+        </label>
+
+        <div class="form-2col" style="margin-bottom: var(--space-4);">
+          <label class="admin-field">
+            <span class="admin-label">Outcome</span>
+            <input type="text" class="admin-input proj-outcome" value="${escapeHtml(proj.outcome || '')}">
+          </label>
+          <label class="admin-field">
+            <span class="admin-label">Thumbnail URL</span>
+            <input type="text" class="admin-input proj-thumbnail" value="${escapeHtml(proj.thumbnail || 'assets/images/nexis_erp_thumbnail.png')}">
+          </label>
         </div>
 
         <div class="form-2col" style="margin-bottom: var(--space-4);">
-          <div>
-            <label class="admin-label">Measurable Outcome</label>
-            <input type="text" class="admin-input proj-outcome" value="${proj.outcome || ''}">
-          </div>
-          <div>
-            <label class="admin-label">Thumbnail URL</label>
-            <input type="text" class="admin-input proj-thumbnail" value="${proj.thumbnail || 'assets/images/nexis_erp_thumbnail.png'}">
-          </div>
+          <label class="admin-field">
+            <span class="admin-label">GitHub Repository URL</span>
+            <input type="url" class="admin-input proj-github" value="${escapeHtml(proj.github || 'https://github.com')}">
+          </label>
+          <label class="admin-field">
+            <span class="admin-label">Tech Tags (Comma Separated)</span>
+            <input type="text" class="admin-input proj-tags" value="${escapeHtml((proj.tags || []).join(', '))}">
+          </label>
         </div>
 
-        <div class="form-2col" style="margin-bottom: var(--space-4);">
-          <div>
-            <label class="admin-label">GitHub Repository URL</label>
-            <input type="url" class="admin-input proj-github" value="${proj.github || 'https://github.com'}">
-          </div>
-          <div>
-            <label class="admin-label">Tech Tags (Comma Separated)</label>
-            <input type="text" class="admin-input proj-tags" value="${(proj.tags || []).join(', ')}">
-          </div>
-        </div>
-
-        <!-- Case Study Sub-Section -->
         <div style="background-color: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: var(--space-4); margin-top: var(--space-4);">
           <h4 style="font-size: var(--text-xs); font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); margin-bottom: var(--space-3);">
             Case Study Modal Content
           </h4>
 
-          <div style="margin-bottom: var(--space-3);">
-            <label class="admin-label">1. Problem Statement</label>
-            <textarea class="admin-textarea cs-problem" rows="2">${proj.caseStudy?.problem || ''}</textarea>
-          </div>
+          <label class="admin-field" style="margin-bottom: var(--space-3);">
+            <span class="admin-label">1. Problem Statement</span>
+            <textarea class="admin-textarea cs-problem" rows="2">${escapeHtml(proj.caseStudy?.problem || '')}</textarea>
+          </label>
 
-          <div style="margin-bottom: var(--space-3);">
-            <label class="admin-label">2. Approach &amp; Engineering Solution</label>
-            <textarea class="admin-textarea cs-solution" rows="2">${proj.caseStudy?.solution || ''}</textarea>
-          </div>
+          <label class="admin-field" style="margin-bottom: var(--space-3);">
+            <span class="admin-label">2. Approach &amp; Engineering Solution</span>
+            <textarea class="admin-textarea cs-solution" rows="2">${escapeHtml(proj.caseStudy?.solution || '')}</textarea>
+          </label>
 
-          <div style="margin-bottom: var(--space-3);">
-            <label class="admin-label">3. Systems Architecture String</label>
-            <input type="text" class="admin-input cs-architecture" value="${proj.caseStudy?.architecture || ''}">
-          </div>
+          <label class="admin-field" style="margin-bottom: var(--space-3);">
+            <span class="admin-label">3. Systems Architecture String</span>
+            <input type="text" class="admin-input cs-architecture" value="${escapeHtml(proj.caseStudy?.architecture || '')}">
+          </label>
 
-          <div>
-            <label class="admin-label">4. Results Bullets (One metric result per line)</label>
-            <textarea class="admin-textarea cs-results" rows="3">${(proj.caseStudy?.results || []).join('\n')}</textarea>
-          </div>
+          <label class="admin-field">
+            <span class="admin-label">4. Results Bullets (One per line)</span>
+            <textarea class="admin-textarea cs-results" rows="3">${escapeHtml((proj.caseStudy?.results || []).join('\n'))}</textarea>
+          </label>
         </div>
       </div>
     `).join('');
@@ -573,20 +586,20 @@ function renderProjectsTab() {
     currentContent.projects = currentContent.projects || [];
     currentContent.projects.push({
       id: `project-${Date.now()}`,
-      title: "New Cloud System",
-      category: "Backend & Cloud",
-      badge: "Production System",
-      summary: "High-performance distributed system architecture handling high throughput.",
-      role: "Lead Systems Architect",
-      outcome: "Reduced latency by 75%; saved $50k/yr in compute costs",
-      thumbnail: "assets/images/opsflow_thumbnail.png",
+      visible: true,
+      title: "New Project",
+      category: "ERP / Frappe",
+      summary: "Concise description of what this system does.",
+      role: "Developer",
+      outcome: "Measured outcome or key result.",
+      thumbnail: "assets/images/nexis_erp_thumbnail.png",
       github: "https://github.com",
-      tags: ["Go", "Kubernetes", "Redis", "Docker"],
+      tags: ["Python", "Frappe", "JavaScript"],
       caseStudy: {
-        problem: "Bottlenecks during heavy transaction volume.",
-        solution: "Decoupled transaction handling via Redis Queue workers.",
-        architecture: "Client -> Go API -> Redis -> Database",
-        results: ["Sub-20ms response time", "99.99% uptime"]
+        problem: "Describe the problem.",
+        solution: "Describe the engineering solution.",
+        architecture: "Component A -> Component B -> Database",
+        results: ["Key result"]
       }
     });
     renderList();
@@ -597,39 +610,22 @@ function renderProjectsTab() {
     const updated = [];
     container.querySelectorAll('.proj-item').forEach((card, idx) => {
       const orig = currentContent.projects[idx] || {};
-      const title = card.querySelector('.proj-title').value.trim();
-      const category = card.querySelector('.proj-category').value.trim();
-      const badge = card.querySelector('.proj-badge').value.trim();
-      const role = card.querySelector('.proj-role').value.trim();
-      const summary = card.querySelector('.proj-summary').value.trim();
-      const outcome = card.querySelector('.proj-outcome').value.trim();
-      const thumbnail = card.querySelector('.proj-thumbnail').value.trim();
-      const github = card.querySelector('.proj-github').value.trim();
-      const rawTags = card.querySelector('.proj-tags').value;
-      const tags = rawTags.split(',').map(t => t.trim()).filter(Boolean);
-
-      const csProblem = card.querySelector('.cs-problem').value.trim();
-      const csSolution = card.querySelector('.cs-solution').value.trim();
-      const csArchitecture = card.querySelector('.cs-architecture').value.trim();
-      const rawResults = card.querySelector('.cs-results').value;
-      const csResults = rawResults.split('\n').map(r => r.trim()).filter(Boolean);
-
       updated.push({
         id: orig.id || `proj-${idx}`,
-        title,
-        category,
-        badge,
-        role,
-        summary,
-        outcome,
-        thumbnail,
-        github,
-        tags,
+        visible: card.querySelector('.proj-visible').checked,
+        title: card.querySelector('.proj-title').value.trim(),
+        category: card.querySelector('.proj-category').value.trim(),
+        role: card.querySelector('.proj-role').value.trim(),
+        summary: card.querySelector('.proj-summary').value.trim(),
+        outcome: card.querySelector('.proj-outcome').value.trim(),
+        thumbnail: card.querySelector('.proj-thumbnail').value.trim(),
+        github: card.querySelector('.proj-github').value.trim(),
+        tags: card.querySelector('.proj-tags').value.split(',').map(t => t.trim()).filter(Boolean),
         caseStudy: {
-          problem: csProblem,
-          solution: csSolution,
-          architecture: csArchitecture,
-          results: csResults
+          problem: card.querySelector('.cs-problem').value.trim(),
+          solution: card.querySelector('.cs-solution').value.trim(),
+          architecture: card.querySelector('.cs-architecture').value.trim(),
+          results: card.querySelector('.cs-results').value.split('\n').map(r => r.trim()).filter(Boolean)
         }
       });
     });
@@ -641,7 +637,7 @@ function renderProjectsTab() {
 }
 
 /* ==========================================================================
-   TAB 6: SKILLS MATRIX
+   TAB 6: SKILLS MATRIX (WITH PER-CATEGORY VISIBILITY)
    ========================================================================== */
 function renderSkillsTab() {
   const container = document.getElementById('skills-items-container');
@@ -651,18 +647,28 @@ function renderSkillsTab() {
 
   function renderList() {
     const skillsObj = currentContent.skills || {};
+    const hiddenSkills = currentFlags.hiddenSkills || {};
     container.innerHTML = Object.entries(skillsObj).map(([cat, skills], idx) => `
       <div class="item-row skill-cat-row" data-idx="${idx}">
         <div class="item-row-header">
-          <input type="text" class="admin-input skill-cat-name" value="${cat}" style="max-width: 320px; font-weight: var(--font-semibold);">
-          <button type="button" class="btn-remove-item btn-del-skill-cat" data-cat="${cat}">
-            <i data-lucide="trash-2"></i> Remove Category
-          </button>
+          <input type="text" aria-label="Skill category name" class="admin-input skill-cat-name" value="${escapeHtml(cat)}" style="max-width: 320px; font-weight: var(--font-semibold);">
+          <div class="item-row-actions">
+            <label class="inline-toggle-label">
+              <span>Visible</span>
+              <span class="toggle-switch">
+                <input type="checkbox" class="skill-cat-visible" ${hiddenSkills[cat] !== true ? 'checked' : ''}>
+                <span class="toggle-slider"></span>
+              </span>
+            </label>
+            <button type="button" class="btn-remove-item btn-del-skill-cat" data-cat="${escapeHtml(cat)}">
+              <i data-lucide="trash-2"></i> Remove
+            </button>
+          </div>
         </div>
-        <div>
-          <label class="admin-label">Skills (Comma-separated tags)</label>
-          <textarea class="admin-textarea skill-cat-tags" rows="2">${(skills || []).join(', ')}</textarea>
-        </div>
+        <label class="admin-field">
+          <span class="admin-label">Skills (Comma-separated tags)</span>
+          <textarea class="admin-textarea skill-cat-tags" rows="2">${escapeHtml((skills || []).join(', '))}</textarea>
+        </label>
       </div>
     `).join('');
 
@@ -670,6 +676,7 @@ function renderSkillsTab() {
       btn.addEventListener('click', () => {
         const cat = btn.getAttribute('data-cat');
         delete currentContent.skills[cat];
+        if (currentFlags.hiddenSkills) delete currentFlags.hiddenSkills[cat];
         renderList();
         showToast(`Category "${cat}" removed.`);
       });
@@ -692,247 +699,116 @@ function renderSkillsTab() {
 
   btnSave?.addEventListener('click', () => {
     const updated = {};
+    const updatedHidden = {};
     container.querySelectorAll('.skill-cat-row').forEach(card => {
       const catName = card.querySelector('.skill-cat-name').value.trim();
-      const rawTags = card.querySelector('.skill-cat-tags').value;
-      const tags = rawTags.split(',').map(t => t.trim()).filter(Boolean);
+      const tags = card.querySelector('.skill-cat-tags').value.split(',').map(t => t.trim()).filter(Boolean);
+      const isVisible = card.querySelector('.skill-cat-visible').checked;
       if (catName) {
         updated[catName] = tags;
+        if (!isVisible) updatedHidden[catName] = true;
       }
     });
 
     currentContent.skills = updated;
+    currentFlags.hiddenSkills = updatedHidden;
     saveActiveContent(currentContent);
+    saveActiveFeatureFlags(currentFlags);
     showToast('Skills matrix saved.');
   });
 }
 
 /* ==========================================================================
-   TAB 7: WRITING & OPEN SOURCE
-   ========================================================================== */
-function renderWritingTab() {
-  const articlesContainer = document.getElementById('articles-items-container');
-  const reposContainer = document.getElementById('repos-items-container');
-  const btnAddArt = document.getElementById('btn-add-article');
-  const btnAddRepo = document.getElementById('btn-add-repo');
-  const btnSave = document.getElementById('btn-save-writing');
-
-  // Pre-fill GitHub stats
-  const metrics = currentContent.openSource?.metrics || { stars: 482, contributions: "820+", repos: 34 };
-  setValue('os-stars-input', metrics.stars || 0);
-  setValue('os-contribs-input', metrics.contributions || '0');
-  setValue('os-repos-input', metrics.repos || 0);
-
-  // Render Articles
-  function renderArticles() {
-    const articles = currentContent.writing || [];
-    articlesContainer.innerHTML = articles.map((art, idx) => `
-      <div class="item-row art-item" data-idx="${idx}" style="margin-bottom: var(--space-3);">
-        <div class="item-row-header">
-          <span class="item-row-title">${art.title || 'Untitled Article'}</span>
-          <button type="button" class="btn-remove-item btn-del-art" data-idx="${idx}">
-            <i data-lucide="trash-2"></i> Delete
-          </button>
-        </div>
-        <div class="form-2col" style="margin-bottom: var(--space-3);">
-          <div>
-            <label class="admin-label">Article Title</label>
-            <input type="text" class="admin-input art-title" value="${art.title || ''}">
-          </div>
-          <div>
-            <label class="admin-label">Date Published</label>
-            <input type="text" class="admin-input art-date" value="${art.date || ''}">
-          </div>
-        </div>
-        <div style="margin-bottom: var(--space-3);">
-          <label class="admin-label">Excerpt Summary</label>
-          <textarea class="admin-textarea art-excerpt" rows="2">${art.excerpt || ''}</textarea>
-        </div>
-        <div>
-          <label class="admin-label">Link URL</label>
-          <input type="text" class="admin-input art-link" value="${art.link || '#'}">
-        </div>
-      </div>
-    `).join('');
-
-    articlesContainer.querySelectorAll('.btn-del-art').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const idx = parseInt(btn.getAttribute('data-idx'), 10);
-        currentContent.writing.splice(idx, 1);
-        renderArticles();
-      });
-    });
-
-    if (window.lucide && typeof window.lucide.createIcons === 'function') {
-      window.lucide.createIcons();
-    }
-  }
-
-  // Render Repos
-  function renderRepos() {
-    const repos = currentContent.openSource?.repos || [];
-    reposContainer.innerHTML = repos.map((r, idx) => `
-      <div class="item-row repo-item" data-idx="${idx}" style="margin-bottom: var(--space-3);">
-        <div class="item-row-header">
-          <span class="item-row-title">${r.name || 'repository'}</span>
-          <button type="button" class="btn-remove-item btn-del-repo" data-idx="${idx}">
-            <i data-lucide="trash-2"></i> Delete
-          </button>
-        </div>
-        <div class="form-2col" style="margin-bottom: var(--space-3);">
-          <div>
-            <label class="admin-label">Repository Name</label>
-            <input type="text" class="admin-input repo-name" value="${r.name || ''}">
-          </div>
-          <div>
-            <label class="admin-label">Stars Count</label>
-            <input type="number" class="admin-input repo-stars" value="${r.stars || 0}">
-          </div>
-        </div>
-        <div style="margin-bottom: var(--space-3);">
-          <label class="admin-label">Description</label>
-          <input type="text" class="admin-input repo-desc" value="${r.desc || ''}">
-        </div>
-        <div>
-          <label class="admin-label">Tech Tags (Comma-separated)</label>
-          <input type="text" class="admin-input repo-tags" value="${(r.tags || []).join(', ')}">
-        </div>
-      </div>
-    `).join('');
-
-    reposContainer.querySelectorAll('.btn-del-repo').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const idx = parseInt(btn.getAttribute('data-idx'), 10);
-        currentContent.openSource.repos.splice(idx, 1);
-        renderRepos();
-      });
-    });
-
-    if (window.lucide && typeof window.lucide.createIcons === 'function') {
-      window.lucide.createIcons();
-    }
-  }
-
-  renderArticles();
-  renderRepos();
-
-  btnAddArt?.addEventListener('click', () => {
-    currentContent.writing = currentContent.writing || [];
-    currentContent.writing.push({
-      id: `art-${Date.now()}`,
-      title: "New Systems Architecture Breakdown",
-      date: "October 2026",
-      excerpt: "Deep architectural notes exploring performance scaling and concurrency.",
-      link: "#"
-    });
-    renderArticles();
-  });
-
-  btnAddRepo?.addEventListener('click', () => {
-    currentContent.openSource = currentContent.openSource || {};
-    currentContent.openSource.repos = currentContent.openSource.repos || [];
-    currentContent.openSource.repos.push({
-      name: "new-distributed-package",
-      stars: 100,
-      desc: "High-performance systems utility in Go / Python.",
-      tags: ["Go", "Distributed"],
-      link: "https://github.com"
-    });
-    renderRepos();
-  });
-
-  btnSave?.addEventListener('click', () => {
-    // Save Articles
-    const updatedArticles = [];
-    articlesContainer.querySelectorAll('.art-item').forEach(card => {
-      updatedArticles.push({
-        title: card.querySelector('.art-title').value.trim(),
-        date: card.querySelector('.art-date').value.trim(),
-        excerpt: card.querySelector('.art-excerpt').value.trim(),
-        link: card.querySelector('.art-link').value.trim()
-      });
-    });
-    currentContent.writing = updatedArticles;
-
-    // Save Repos
-    const updatedRepos = [];
-    reposContainer.querySelectorAll('.repo-item').forEach(card => {
-      const rawTags = card.querySelector('.repo-tags').value;
-      updatedRepos.push({
-        name: card.querySelector('.repo-name').value.trim(),
-        stars: parseInt(card.querySelector('.repo-stars').value, 10) || 0,
-        desc: card.querySelector('.repo-desc').value.trim(),
-        tags: rawTags.split(',').map(t => t.trim()).filter(Boolean),
-        link: "https://github.com"
-      });
-    });
-
-    currentContent.openSource = {
-      metrics: {
-        stars: parseInt(getValue('os-stars-input'), 10) || 0,
-        contributions: getValue('os-contribs-input'),
-        repos: parseInt(getValue('os-repos-input'), 10) || 0
-      },
-      repos: updatedRepos
-    };
-
-    saveActiveContent(currentContent);
-    showToast('Writing & Open Source settings saved.');
-  });
-}
-
-/* ==========================================================================
-   TAB 8: CONTACT SETTINGS
+   TAB 7: CONTACT & FOOTER
    ========================================================================== */
 function renderContactTab() {
   const form = document.getElementById('form-contact');
   if (!form) return;
 
   const contact = currentContent.contact || {};
-  setValue('contact-heading', contact.heading || 'Start a Conversation');
+  const footer = currentContent.footer || {};
+  setValue('contact-heading', contact.heading || 'Get in Touch');
+  setValue('contact-cta-text', contact.ctaText || 'Email Me');
   setValue('contact-desc', contact.description || '');
   setValue('contact-email-input', contact.email || currentContent.profile?.email || '');
   setValue('contact-loc-input', contact.location || currentContent.profile?.location || '');
-  setValue('contact-resp-input', contact.responseTime || 'Usually within 24 hours');
-  setValue('contact-pref-input', contact.preferredChannels || 'Email, LinkedIn, GitHub');
+  setValue('footer-copyright-input', footer.copyright || (currentContent.profile?.name ? `© 2026 ${currentContent.profile.name}.` : ''));
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();
 
+    const heading = getValue('contact-heading');
     currentContent.contact = {
-      heading: getValue('contact-heading'),
+      heading,
+      ctaText: getValue('contact-cta-text') || 'Email Me',
       description: getValue('contact-desc'),
       email: getValue('contact-email-input'),
-      location: getValue('contact-loc-input'),
-      responseTime: getValue('contact-resp-input'),
-      preferredChannels: getValue('contact-pref-input')
+      location: getValue('contact-loc-input')
+    };
+
+    currentContent.sections = currentContent.sections || {};
+    currentContent.sections.contact = {
+      ...(currentContent.sections.contact || { label: 'Contact' }),
+      title: heading
+    };
+
+    currentContent.footer = {
+      copyright: getValue('footer-copyright-input')
     };
 
     saveActiveContent(currentContent);
-    showToast('Contact preferences saved.');
+    showToast('Contact & Footer settings saved.');
   });
 }
 
 /* ==========================================================================
-   TAB 9: DEPLOY, EXPORT & BACKUP
+   TAB 8: SEO, SECURITY & BACKUP
    ========================================================================== */
 function renderDeployTab() {
+  const seoForm = document.getElementById('form-seo');
+  const passcodeForm = document.getElementById('form-passcode');
   const btnDownloadContent = document.getElementById('btn-download-content-js');
   const btnExportJson = document.getElementById('btn-export-json');
   const inputImportJson = document.getElementById('input-import-json');
   const btnFactoryReset = document.getElementById('btn-factory-reset');
 
-  // 1. Download updated content.js
+  const seo = currentContent.seo || {};
+  setValue('seo-title', seo.title || '');
+  setValue('seo-desc', seo.description || '');
+  setValue('seo-canonical', seo.canonicalUrl || '');
+
+  seoForm?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    currentContent.seo = {
+      title: getValue('seo-title'),
+      description: getValue('seo-desc'),
+      canonicalUrl: getValue('seo-canonical')
+    };
+    saveActiveContent(currentContent);
+    showToast('SEO metadata saved.');
+  });
+
+  passcodeForm?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const nextPass = getValue('new-passcode-input');
+    if (nextPass.length < 4) {
+      showToast('Passcode must be at least 4 characters.', 'error');
+      return;
+    }
+    localStorage.setItem('portfolio_admin_passcode', nextPass);
+    setValue('new-passcode-input', '');
+    showToast('Admin passcode updated for this browser.');
+  });
+
   btnDownloadContent?.addEventListener('click', () => {
     const fileContent = generateContentJsFileString(currentContent, currentFlags);
     triggerDownload('content.js', fileContent, 'text/javascript');
-    showToast('Downloaded content.js. Replace data/content.js for zero-code deploy.');
+    showToast('Downloaded content.js. Replace data/content.js to commit.');
   });
 
-  // 2. Export JSON Config
   btnExportJson?.addEventListener('click', () => {
     const backupData = {
-      version: "2.0.0",
+      version: "3.1.0",
       exportedAt: new Date().toISOString(),
       content: currentContent,
       featureFlags: currentFlags
@@ -941,7 +817,6 @@ function renderDeployTab() {
     showToast('Exported portfolio-config-backup.json.');
   });
 
-  // 3. Import JSON Config
   inputImportJson?.addEventListener('change', (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -967,9 +842,8 @@ function renderDeployTab() {
     reader.readAsText(file);
   });
 
-  // 4. Factory Reset
   btnFactoryReset?.addEventListener('click', () => {
-    if (confirm('Are you sure you want to reset all data and feature toggles to original defaults? This will erase your custom changes.')) {
+    if (confirm('Are you sure you want to reset all data and feature toggles to original defaults?')) {
       resetPortfolioStorage();
       showToast('All settings reset to defaults. Refreshing...');
       setTimeout(() => window.location.reload(), 1000);
@@ -977,35 +851,22 @@ function renderDeployTab() {
   });
 }
 
-/* ==========================================================================
-   GLOBAL SAVE HELPER
-   ========================================================================== */
 function saveAllData() {
   saveActiveContent(currentContent);
   saveActiveFeatureFlags(currentFlags);
   showToast('All portfolio modifications saved to browser storage.');
 }
 
-/* ==========================================================================
-   CONTENT.JS CODE GENERATOR (FOR ONE-CLICK PERMANENT DEPLOYMENT)
-   ========================================================================== */
 function generateContentJsFileString(content, flags) {
   return `/**
- * Central Content Store & Feature Configuration
- * Generated via Portfolio Admin Dashboard on ${new Date().toISOString()}
- * Single source of truth for portfolio profile, navigation, metrics, experience, projects, and skills.
+ * Central Content Store & Feature Flags
+ * Generated via Portfolio Control Center on ${new Date().toISOString()}
  */
 
 export const CONTENT = ${JSON.stringify(content, null, 2)};
 
-/**
- * Default Feature & Section Visibility Flags
- */
 export const DEFAULT_FEATURE_FLAGS = ${JSON.stringify(flags, null, 2)};
 
-/**
- * Safe deep merge helper for JSON structures
- */
 function deepMerge(target, source) {
   if (!source || typeof source !== 'object') return target;
   const result = Array.isArray(target) ? [...target] : { ...target };
@@ -1024,8 +885,7 @@ export function getActiveContent() {
   try {
     const raw = localStorage.getItem('portfolio_custom_content');
     if (!raw) return CONTENT;
-    const custom = JSON.parse(raw);
-    return deepMerge(CONTENT, custom);
+    return deepMerge(CONTENT, JSON.parse(raw));
   } catch (e) {
     return CONTENT;
   }
@@ -1035,8 +895,7 @@ export function getActiveFeatureFlags() {
   try {
     const raw = localStorage.getItem('portfolio_feature_flags');
     if (!raw) return DEFAULT_FEATURE_FLAGS;
-    const custom = JSON.parse(raw);
-    return deepMerge(DEFAULT_FEATURE_FLAGS, custom);
+    return deepMerge(DEFAULT_FEATURE_FLAGS, JSON.parse(raw));
   } catch (e) {
     return DEFAULT_FEATURE_FLAGS;
   }
@@ -1072,9 +931,6 @@ export function resetPortfolioStorage() {
 `;
 }
 
-/* ==========================================================================
-   UTILITY HELPERS
-   ========================================================================== */
 function getValue(id) {
   const el = document.getElementById(id);
   return el ? el.value.trim() : '';

@@ -1,15 +1,21 @@
 /**
- * Central Content Store
- * Single source of truth for portfolio profile, navigation, metrics, experience, projects, and skills.
+ * Central Content Store & Feature Flags
+ * NOTE: Replace placeholder profile, domain, experience, and project details with real data.
  */
 
 export const CONTENT = {
+  seo: {
+    title: "Alex Carter | Lead Software Engineer & Systems Architect",
+    description: "Portfolio of Alex Carter, Lead Software Engineer & Systems Architect specializing in Python, JavaScript, Frappe/ERPNext, and scalable backend infrastructure.",
+    canonicalUrl: "https://alexcarter.dev/"
+  },
+
   profile: {
     name: "Alex Carter",
     title: "Lead Software Engineer & Systems Architect",
-    roleTag: "Lead Systems Architect",
+    roleTag: "Lead Software Engineer & Systems Architect",
     location: "San Francisco, CA / Remote",
-    availability: "Available for Staff / Lead Architecture Roles",
+    availability: "Available for Staff / Lead Roles",
     email: "alex.carter.dev@example.com",
     github: "https://github.com",
     linkedin: "https://linkedin.com",
@@ -18,37 +24,28 @@ export const CONTENT = {
 
   hero: {
     valueProp: "I design and ship scalable ERP, backend, and cloud infrastructure.",
-    summary: "Lead Software Engineer specializing in Python, Go, custom Frappe/ERPNext business systems, high-throughput data pipelines, and cloud native architectures on Kubernetes.",
-    ctas: [
-      { text: "View Featured Projects", href: "#projects", variant: "primary" },
-      { text: "Get in Touch", href: "#contact", variant: "secondary" }
-    ]
+    projectsCtaText: "View Projects",
+    resumeCtaText: "Resume"
   },
 
-  navigation: [
-    { id: "about", label: "About" },
-    { id: "experience", label: "Experience" },
-    { id: "projects", label: "Projects" },
-    { id: "skills", label: "Skills" },
-    { id: "lab", label: "Lab" },
-    { id: "contact", label: "Contact" }
-  ],
+  sections: {
+    about: { label: "About", title: "Background & Focus" },
+    experience: { label: "Experience", title: "Work History" },
+    projects: { label: "Projects", title: "Selected Systems" },
+    skills: { label: "Skills", title: "Technical Stack" },
+    contact: { label: "Contact", title: "Get in Touch" }
+  },
 
   about: {
     paragraphs: [
       "Over the past 8+ years, I have architected and deployed production systems across enterprise resource planning, distributed databases, and cloud infrastructure. My work centers on building resilient backend architectures that remain predictable under heavy transactional load.",
       "Specializing in Frappe/ERPNext customization, high-performance Python/Go backends, and automated Kubernetes orchestration, I bridge product vision with rigorous systems engineering—ensuring clean abstractions, verifiable observability, and long-term maintainability."
-    ],
-    stats: [
-      { label: "Years Experience", value: "8+", detail: "Enterprise & startup engineering" },
-      { label: "Systems Shipped", value: "25+", detail: "Deployed to production" },
-      { label: "Peak Throughput", value: "50k", unit: "req/min", detail: "Sustained with sub-10ms p99" },
-      { label: "System Reliability", value: "99.99%", detail: "SLA across cloud clusters" }
     ]
   },
 
   experience: [
     {
+      visible: true,
       period: "2023 — Present",
       role: "Lead Systems Architect",
       company: "Apex Tech",
@@ -62,6 +59,7 @@ export const CONTENT = {
       skills: ["Frappe / ERPNext", "Python", "MariaDB", "AWS EKS", "Redis", "Docker"]
     },
     {
+      visible: true,
       period: "2021 — 2023",
       role: "Senior Software Engineer",
       company: "CloudScale Systems",
@@ -74,6 +72,7 @@ export const CONTENT = {
       skills: ["Go (Golang)", "Kubernetes", "PostgreSQL", "Redis", "gRPC", "ArgoCD"]
     },
     {
+      visible: true,
       period: "2018 — 2021",
       role: "Backend & Systems Developer",
       company: "DevCore Solutions",
@@ -90,15 +89,14 @@ export const CONTENT = {
   projects: [
     {
       id: "nexis-erp",
+      visible: true,
       title: "Nexis ERP Custom Integration",
       category: "ERP / Frappe",
-      badge: "Featured System",
       summary: "High-throughput API sync engine for ERPNext that optimizes MariaDB query execution and reduces sync time by 85% for large-scale retail systems.",
       role: "Lead Systems Architect",
       outcome: "Cut sync time from 45s to 1.8s; saved $120k/year in cloud hosting",
       thumbnail: "assets/images/nexis_erp_thumbnail.png",
       github: "https://github.com",
-      live: "#",
       tags: ["Frappe Framework", "ERPNext", "Python", "MariaDB", "Redis", "Docker"],
       caseStudy: {
         problem: "Over 100 retail outlets were syncing inventory to a centralized ERPNext instance. MariaDB lock contention and unindexed ORM lookups caused 45-second sync delays, request timeouts, and duplicate transactions.",
@@ -113,15 +111,14 @@ export const CONTENT = {
     },
     {
       id: "aether-db",
+      visible: true,
       title: "AetherDB: Distributed Key-Value Store",
       category: "Distributed Systems",
-      badge: "Open Source",
       summary: "Lightweight, highly available distributed key-value store utilizing the Raft consensus protocol for guaranteed state consistency across distributed clusters.",
       role: "Creator & Core Maintainer",
       outcome: "50,000 writes/sec with zero split-brain partition failures",
       thumbnail: "assets/images/aether_db_thumbnail.png",
       github: "https://github.com",
-      live: "#",
       tags: ["Go (Golang)", "Raft Consensus", "gRPC", "Protobuf", "LSM-Tree", "Kubernetes"],
       caseStudy: {
         problem: "Distributed systems frequently suffer from split-brain scenarios or require heavyweight coordination daemons like ZooKeeper that increase operational overhead.",
@@ -136,15 +133,14 @@ export const CONTENT = {
     },
     {
       id: "opsflow",
+      visible: true,
       title: "OpsFlow: Kubernetes Automation Platform",
       category: "DevOps & Cloud",
-      badge: "Infrastructure",
       summary: "Infrastructure-as-code automation platform orchestrating dynamic sandbox staging environments and ephemeral branch deployments.",
       role: "Senior Infrastructure Engineer",
       outcome: "Reduced staging setup from 4 hours to 90 seconds; cut cloud spend by 40%",
       thumbnail: "assets/images/opsflow_thumbnail.png",
       github: "https://github.com",
-      live: "#",
       tags: ["Kubernetes Operator", "Go", "Terraform", "AWS EKS", "ArgoCD", "HashiCorp Vault"],
       caseStudy: {
         problem: "Engineers waited up to 4 hours for staging environments to be provisioned manually, while orphaned staging instances inflated AWS bills by 40%.",
@@ -159,15 +155,14 @@ export const CONTENT = {
     },
     {
       id: "synthanalyze",
+      visible: true,
       title: "SynthAnalytics SaaS Dashboard",
       category: "Web Applications",
-      badge: "Real-time SaaS",
       summary: "Real-time analytics engine and dashboard visualizing user conversion funnels, event stream latency, and live server health metrics via WebSockets.",
       role: "Full Stack Engineer",
       outcome: "Sub-50ms live updates rendered at 60fps; 14% conversion lift",
       thumbnail: "assets/images/synthanalyze_thumbnail.png",
       github: "https://github.com",
-      live: "#",
       tags: ["React", "TypeScript", "TimescaleDB", "WebSockets", "Node.js", "Docker"],
       caseStudy: {
         problem: "High-volume metric pipelines caused browser UI freezes when plotting over 100k data points, and standard polling delayed metrics by 5 minutes.",
@@ -196,89 +191,24 @@ export const CONTENT = {
       "CI/CD (GitHub Actions)", "Helm", "Prometheus & Grafana"
     ],
     "Frontend & UI": [
-      "React", "TypeScript", "Next.js", "Tailwind CSS",
-      "HTML5 / CSS3 Tokens", "WebGL / Canvas", "WebSockets"
-    ],
-    "Engineering Practices": [
-      "Distributed Consensus (Raft)", "Microservices Architecture", "Performance Profiling",
-      "Test-Driven Development (TDD)", "Zero-Downtime Deployments"
-    ]
-  },
-
-  lab: {
-    title: "Developer Lab",
-    subtitle: "Interactive sandboxes, runtime tools, and architectural simulators built to demonstrate practical engineering patterns.",
-    modules: [
-      { id: "bug-hunt", title: "Bug Hunt", desc: "Interactive in-browser code editor with bug diagnosis and assertions." },
-      { id: "api-client", title: "API Playground", desc: "Mock REST client inspecting payload size and response latency." },
-      { id: "erp-sandbox", title: "Mini ERP Desk", desc: "Mock Frappe Desk interface simulating tasks and status workflows." },
-      { id: "git-timeline", title: "Git Career Log", desc: "Simulated git log CLI displaying architectural milestones with visual diffs." },
-      { id: "debug-flowchart", title: "How I Debug", desc: "Step-by-step diagnostic workflow from incident alert to production verification." },
-      { id: "build-pipeline", title: "Pipeline Simulator", desc: "Interactive CI/CD build runner with step-by-step container logging." }
-    ]
-  },
-
-  writing: [
-    {
-      id: "optimizing-frappe-queries",
-      date: "March 12, 2026",
-      title: "Optimizing MariaDB Query Execution in Frappe Framework & ERPNext",
-      excerpt: "A deep dive into MariaDB composite indexes, batch query optimization, and bypassing the Frappe ORM safely using PyPika to scale record writes by 85%.",
-      link: "#"
-    },
-    {
-      id: "scaling-django-apis",
-      date: "February 28, 2026",
-      title: "Scaling High-Throughput APIs to 50k Requests Per Minute",
-      excerpt: "Explore concrete architecture strategies: connection pooling, query batching, Redis-backed key invalidation, and decoupling transaction payloads to Celery background workers.",
-      link: "#"
-    }
-  ],
-
-  openSource: {
-    metrics: {
-      stars: 482,
-      contributions: "820+",
-      repos: 34
-    },
-    repos: [
-      {
-        name: "frappe-fast-sync",
-        stars: 142,
-        desc: "Whitelisted bulk sync controller plugin bypassing standard Frappe insert hooks for 15x write optimization.",
-        tags: ["Python", "Frappe", "MariaDB"],
-        link: "https://github.com"
-      },
-      {
-        name: "raft-lite-go",
-        stars: 284,
-        desc: "Zero-dependency, clean educational implementation of the Raft distributed consensus protocol in Go with Protobuf RPCs.",
-        tags: ["Go", "Protobuf", "Raft"],
-        link: "https://github.com"
-      },
-      {
-        name: "django-cache-bust",
-        stars: 56,
-        desc: "Simple middleware that auto-invalidates Redis cache keys based on database commit hooks.",
-        tags: ["Python", "Django", "Redis"],
-        link: "https://github.com"
-      }
+      "React", "TypeScript", "Next.js", "JavaScript",
+      "HTML5 / CSS3", "WebSockets"
     ]
   },
 
   contact: {
-    heading: "Start a Conversation",
-    description: "I am open to systems architecture consulting, database query auditing, and Staff/Lead engineering roles. Drop a message or reach out directly.",
+    heading: "Get in Touch",
+    description: "Open to Staff/Lead engineering roles, systems architecture consulting, and Frappe/ERPNext optimization projects.",
+    ctaText: "Email Me",
     email: "alex.carter.dev@example.com",
-    location: "San Francisco, CA (US-Pacific / Remote)",
-    responseTime: "Usually within 24 hours",
-    preferredChannels: "Email, LinkedIn, GitHub"
+    location: "San Francisco, CA / Remote"
+  },
+
+  footer: {
+    copyright: "© 2026 Alex Carter."
   }
 };
 
-/**
- * Default Feature & Section Visibility Flags
- */
 export const DEFAULT_FEATURE_FLAGS = {
   sections: {
     hero: true,
@@ -286,32 +216,32 @@ export const DEFAULT_FEATURE_FLAGS = {
     experience: true,
     projects: true,
     skills: true,
-    lab: true,
-    writing: true,
     contact: true
   },
-  features: {
-    threeBackground: true,
-    commandPalette: true,
-    terminalDrawer: true,
-    caseStudyModal: true,
-    themeToggle: true,
-    resumeDownload: true,
-    availabilityBadge: true
+  sectionHeaders: {
+    about: { showLabel: true, showTitle: true },
+    experience: { showLabel: true, showTitle: true },
+    projects: { showLabel: true, showTitle: true },
+    skills: { showLabel: true, showTitle: true },
+    contact: { showLabel: true, showTitle: true }
   },
-  labModules: {
-    bugHunt: true,
-    apiPlayground: true,
-    erpSandbox: true,
-    gitTimeline: true,
-    howIDebug: true,
-    pipelineSimulator: true
-  }
+  features: {
+    availabilityBadge: true,
+    heroProjectsBtn: true,
+    resumeDownload: true,
+    heroSocials: true,
+    aboutMeta: true,
+    projectThumbnails: true,
+    caseStudyModal: true,
+    contactSocials: true,
+    themeToggle: true,
+    footer: true,
+    footerSitemap: true,
+    footerBackToTop: true
+  },
+  hiddenSkills: {}
 };
 
-/**
- * Safe deep merge helper for JSON structures
- */
 function deepMerge(target, source) {
   if (!source || typeof source !== 'object') return target;
   const result = Array.isArray(target) ? [...target] : { ...target };
@@ -326,39 +256,28 @@ function deepMerge(target, source) {
   return result;
 }
 
-/**
- * Get active content (localStorage custom overrides merged with base defaults)
- */
 export function getActiveContent() {
   try {
     const raw = localStorage.getItem('portfolio_custom_content');
     if (!raw) return CONTENT;
-    const custom = JSON.parse(raw);
-    return deepMerge(CONTENT, custom);
+    return deepMerge(CONTENT, JSON.parse(raw));
   } catch (e) {
     console.warn('Failed to parse portfolio_custom_content from localStorage:', e);
     return CONTENT;
   }
 }
 
-/**
- * Get active feature flags (localStorage overrides merged with base defaults)
- */
 export function getActiveFeatureFlags() {
   try {
     const raw = localStorage.getItem('portfolio_feature_flags');
     if (!raw) return DEFAULT_FEATURE_FLAGS;
-    const custom = JSON.parse(raw);
-    return deepMerge(DEFAULT_FEATURE_FLAGS, custom);
+    return deepMerge(DEFAULT_FEATURE_FLAGS, JSON.parse(raw));
   } catch (e) {
     console.warn('Failed to parse portfolio_feature_flags from localStorage:', e);
     return DEFAULT_FEATURE_FLAGS;
   }
 }
 
-/**
- * Save custom content to localStorage
- */
 export function saveActiveContent(content) {
   try {
     localStorage.setItem('portfolio_custom_content', JSON.stringify(content));
@@ -369,9 +288,6 @@ export function saveActiveContent(content) {
   }
 }
 
-/**
- * Save custom feature flags to localStorage
- */
 export function saveActiveFeatureFlags(flags) {
   try {
     localStorage.setItem('portfolio_feature_flags', JSON.stringify(flags));
@@ -382,9 +298,6 @@ export function saveActiveFeatureFlags(flags) {
   }
 }
 
-/**
- * Reset all customizations to factory defaults
- */
 export function resetPortfolioStorage() {
   try {
     localStorage.removeItem('portfolio_custom_content');
@@ -394,4 +307,3 @@ export function resetPortfolioStorage() {
     return false;
   }
 }
-

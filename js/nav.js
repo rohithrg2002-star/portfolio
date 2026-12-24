@@ -28,7 +28,7 @@ export function initNavigation() {
     if (!mobileOverlay || !mobileDrawer) return;
     mobileOverlay.classList.add('open');
     document.body.style.overflow = 'hidden';
-    mobileClose?.focus();
+    requestAnimationFrame(() => mobileClose?.focus());
     document.addEventListener('keydown', handleDrawerKeyDown);
   }
 
@@ -102,6 +102,7 @@ export function initNavigation() {
               link.classList.remove('active');
             }
           });
+          window.dispatchEvent(new CustomEvent('nav:active-change', { detail: { id } }));
         }
       });
     }, {
