@@ -43,7 +43,10 @@ export function applyTheme(theme) {
     metaTheme.name = 'theme-color';
     document.head.appendChild(metaTheme);
   }
-  metaTheme.setAttribute('content', theme === THEME_DARK ? '#0a0a0b' : '#fafafa');
+  const bgColor = getComputedStyle(root).getPropertyValue('--bg').trim();
+  if (bgColor) {
+    metaTheme.setAttribute('content', bgColor);
+  }
 
   const toggleBtn = document.querySelector('.theme-toggle');
   if (toggleBtn) {

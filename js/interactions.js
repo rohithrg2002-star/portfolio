@@ -2,7 +2,7 @@
  * Subtle, Consistent UI Interactions (ES Module)
  * - 2px top scroll progress bar (transform: scaleX)
  * - Sliding single underline nav indicator (reusing js/nav.js ScrollSpy)
- * - One-shot IntersectionObserver scroll reveal (12px rise, 60ms project card stagger)
+ * - One-shot IntersectionObserver scroll reveal (12px rise, 100ms stagger, max 5 items)
  * - Smooth dim/brighten project filter chips from active project tags
  * - Circular View Transition theme reveal (instant under reduced motion or unsupported)
  * - Card-to-modal View Transition (fade fallback where unsupported)
@@ -35,13 +35,40 @@ function initScrollProgress() {
   }
 
   let ticking = false;
-  const updateBar = () => {
+  let cachedMaxScroll = 0;
+  let cachedHeroHeight = 1;
+  const heroSection = document.getElementById('hero');
+  const heroInner = heroSection?.querySelector('.container');
+
+  const measureMetrics = () => {
     const doc = document.documentElement;
-    const scrollTop = window.scrollY || doc.scrollTop || 0;
-    const maxScroll = doc.scrollHeight - window.innerHeight;
-    const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, scrollTop / maxScroll)) : 0;
+    cachedMaxScroll = Math.max(0, doc.scrollHeight - window.innerHeight);
+    cachedHeroHeight = heroSection ? (heroSection.offsetHeight || 1) : 1;
+  };
+
+  const updateScrollEffects = () => {
+    const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+    const ratio = cachedMaxScroll > 0 ? Math.min(1, Math.max(0, scrollTop / cachedMaxScroll)) : 0;
     bar.style.transform = `scaleX(${ratio})`;
+
+    if (heroSection && heroInner) {
+      if (prefersReducedMotion()) {
+        heroInner.style.opacity = '';
+      } else {
+        const heroProgress = Math.min(1, Math.max(0, scrollTop / (cachedHeroHeight * 0.9)));
+        heroInner.style.opacity = String(1 - heroProgress * 0.45);
+      }
+    }
+
     ticking = false;
+  };
+
+  const onMetricsChange = () => {
+    measureMetrics();
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(updateScrollEffects);
+    }
   };
 
   window.addEventListener(
@@ -49,17 +76,23 @@ function initScrollProgress() {
     () => {
       if (!ticking) {
         ticking = true;
-        requestAnimationFrame(updateBar);
+        requestAnimationFrame(updateScrollEffects);
       }
     },
     { passive: true }
   );
-  window.addEventListener('resize', updateBar, { passive: true });
-  updateBar();
+  window.addEventListener('resize', onMetricsChange, { passive: true });
+  window.addEventListener('load', onMetricsChange, { once: true });
+  if (typeof ResizeObserver === 'function') {
+    const ro = new ResizeObserver(onMetricsChange);
+    ro.observe(document.body);
+  }
+  measureMetrics();
+  updateScrollEffects();
 }
 
 /**
- * Single sliding underline indicator in .desktop-nav driven by js/nav.js active link state
+ * Single sliding pill indicator in .desktop-nav driven by js/nav.js active link state
  */
 function initNavIndicator() {
   const nav = document.querySelector('.desktop-nav');
@@ -74,19 +107,45 @@ function initNavIndicator() {
   }
   nav.classList.add('has-indicator');
 
+  let hasPlaced = false;
+
   const moveIndicator = () => {
     const activeLink = nav.querySelector('.nav-link.active');
     if (!activeLink || activeLink.style.display === 'none') {
       indicator.style.opacity = '0';
+      hasPlaced = false;
       return;
     }
+
     const left = activeLink.offsetLeft;
+    const top = activeLink.offsetTop;
     const width = activeLink.offsetWidth;
+    const height = activeLink.offsetHeight;
+
+    if (!hasPlaced) {
+      indicator.style.transition = 'none';
+      indicator.style.width = `${width}px`;
+      indicator.style.height = `${height}px`;
+      indicator.style.transform = `translate3d(${left}px, ${top}px, 0)`;
+      hasPlaced = true;
+      requestAnimationFrame(() => {
+        indicator.style.transition = '';
+        indicator.style.opacity = '1';
+      });
+      return;
+    }
+
     indicator.style.opacity = '1';
-    indicator.style.transform = `translateX(${left}px) scaleX(${width})`;
+    indicator.style.width = `${width}px`;
+    indicator.style.height = `${height}px`;
+    indicator.style.transform = `translate3d(${left}px, ${top}px, 0)`;
   };
 
   window.addEventListener('nav:active-change', () => {
+    requestAnimationFrame(moveIndicator);
+  });
+
+  window.addEventListener('nav:scrolled-change', () => {
     requestAnimationFrame(moveIndicator);
   });
 
@@ -98,6 +157,7 @@ function initNavIndicator() {
   });
 
   window.addEventListener('resize', moveIndicator, { passive: true });
+  document.fonts?.ready?.then(() => requestAnimationFrame(moveIndicator));
   requestAnimationFrame(moveIndicator);
 }
 
@@ -119,6 +179,11 @@ export function handleThemeToggle(e, btn) {
   );
 
   const root = document.documentElement;
+  const styles = getComputedStyle(root);
+  const rawDuration = styles.getPropertyValue('--duration-medium').trim();
+  const duration = rawDuration.endsWith('ms') ? parseFloat(rawDuration) : (parseFloat(rawDuration) * 1000 || 450);
+  const easing = styles.getPropertyValue('--ease-smooth').trim() || 'cubic-bezier(0.25, 0.8, 0.25, 1)';
+
   root.classList.add('theme-transitioning');
 
   try {
@@ -136,8 +201,8 @@ export function handleThemeToggle(e, btn) {
             ]
           },
           {
-            duration: 350,
-            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            duration,
+            easing,
             pseudoElement: '::view-transition-new(root)'
           }
         );
@@ -204,96 +269,178 @@ function initModalViewTransitions() {
   });
 }
 
+let revealCleanup = null;
+
 /**
- * One-shot IntersectionObserver scroll reveal (content stays visible if JS fails or reduced motion is on)
+ * Reveal selector groups for a section (or entire page), capped at max 5 staggered items (100ms each)
+ */
+function getSectionRevealTargets(sectionEl) {
+  const header = sectionEl.querySelector('.section-header');
+  let items = [];
+
+  if (sectionEl.id === 'about') {
+    items = [
+      ...sectionEl.querySelectorAll('.about-bio p'),
+      ...sectionEl.querySelectorAll('.about-meta')
+    ];
+  } else if (sectionEl.id === 'experience') {
+    items = [...sectionEl.querySelectorAll('.timeline-item')];
+  } else if (sectionEl.id === 'projects') {
+    items = [
+      ...sectionEl.querySelectorAll('#projects-filter'),
+      ...sectionEl.querySelectorAll('#projects-grid .project-card')
+    ];
+  } else if (sectionEl.id === 'skills') {
+    items = [...sectionEl.querySelectorAll('.skills-group-row')];
+  } else if (sectionEl.id === 'contact') {
+    items = [...sectionEl.querySelectorAll('.contact-card')];
+  }
+
+  return { header, items };
+}
+
+/**
+ * One-shot IntersectionObserver scroll reveal (starts at ~15% visibility, no sticky-parent transforms)
  */
 export function initScrollReveal() {
   if (revealObserver) {
     revealObserver.disconnect();
     revealObserver = null;
   }
+  if (revealCleanup) {
+    revealCleanup();
+    revealCleanup = null;
+  }
 
   const sections = [...document.querySelectorAll('main .section')];
-  const projectCards = [...document.querySelectorAll('#projects-grid .project-card')];
+  const allTargets = [];
 
-  projectCards.forEach((card, index) => {
-    card.style.setProperty('--stagger-index', String(index));
+  sections.forEach(sectionEl => {
+    const { header, items } = getSectionRevealTargets(sectionEl);
+    if (header) {
+      allTargets.push(header);
+    }
+    items.forEach((el, idx) => {
+      if (!el.classList.contains('project-card')) {
+        el.classList.add('reveal-item');
+      }
+      el.style.setProperty('--stagger-index', String(Math.min(idx, 4)));
+      allTargets.push(el);
+    });
   });
 
   if (prefersReducedMotion() || !('IntersectionObserver' in window)) {
     document.documentElement.classList.remove('reveal-ready');
-    sections.forEach(s => s.classList.add('is-revealed'));
-    projectCards.forEach(c => c.classList.add('is-revealed'));
+    allTargets.forEach(el => el.classList.add('is-revealed'));
     return;
   }
 
   document.documentElement.classList.add('reveal-ready');
 
-  const targets = new Set([...sections, ...projectCards]);
+  const pending = new Set(allTargets);
 
-  const isAboveOrInViewport = (el) => {
-    const rect = el.getBoundingClientRect();
-    return rect.top < window.innerHeight + 60;
-  };
-
-  let scrollTicking = false;
-  const cleanupListeners = () => {
-    window.removeEventListener('scroll', onScrollCheck);
-    window.removeEventListener('resize', onScrollCheck);
-    window.removeEventListener('hashchange', onScrollCheck);
-    window.removeEventListener('load', onScrollCheck);
-  };
-
-  const revealEl = (el) => {
+  const revealEl = (el, instant = false) => {
+    if (!el) return;
+    if (instant) el.classList.add('is-instant');
     el.classList.add('is-revealed');
-    targets.delete(el);
+    pending.delete(el);
     revealObserver?.unobserve(el);
-    if (targets.size === 0) {
+    if (pending.size === 0) {
       cleanupListeners();
     }
   };
 
+  const revealSectionImmediately = (sectionEl) => {
+    if (!sectionEl) return;
+    const { header, items } = getSectionRevealTargets(sectionEl);
+    if (header) revealEl(header, true);
+    items.forEach(el => revealEl(el, true));
+  };
+
+  // Start scroll reveals 120px early so 800ms fades finish as content reaches reading position.
+  // Batch all getBoundingClientRect() reads before any classList writes to avoid forced reflows.
+  let scrollTicking = false;
   const onScrollCheck = () => {
     if (scrollTicking) return;
     scrollTicking = true;
     requestAnimationFrame(() => {
-      targets.forEach(el => {
-        if (isAboveOrInViewport(el)) {
-          revealEl(el);
+      const revealThreshold = window.innerHeight + 120;
+      const toReveal = [];
+      pending.forEach(el => {
+        const rect = el.getBoundingClientRect();
+        if (rect.bottom <= 0 || rect.top < revealThreshold) {
+          toReveal.push(el);
         }
       });
+      toReveal.forEach(el => revealEl(el));
       scrollTicking = false;
     });
   };
 
+  const onHashOrNav = (e) => {
+    const link = e?.target?.closest?.('a[href^="#"]');
+    const hash = link ? link.getAttribute('href') : window.location.hash;
+    if (!hash || hash === '#') return;
+    const targetSection = document.querySelector(hash);
+    if (targetSection) {
+      revealSectionImmediately(targetSection);
+    }
+    requestAnimationFrame(onScrollCheck);
+  };
+
+  const cleanupListeners = () => {
+    window.removeEventListener('scroll', onScrollCheck);
+    window.removeEventListener('resize', onScrollCheck);
+    window.removeEventListener('hashchange', onHashOrNav);
+    window.removeEventListener('load', onScrollCheck);
+    document.removeEventListener('click', onHashOrNav);
+  };
+  revealCleanup = cleanupListeners;
+
   revealObserver = new IntersectionObserver(
     (entries) => {
       entries.forEach(entry => {
-        if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight + 60) {
+        if (entry.isIntersecting || entry.boundingClientRect.bottom <= 0) {
           revealEl(entry.target);
         }
       });
     },
     {
-      threshold: 0,
-      rootMargin: '0px 0px 60px 0px'
+      threshold: 0.05,
+      rootMargin: '0px 0px 120px 0px'
     }
   );
 
-  [...targets].forEach(el => {
-    if (isAboveOrInViewport(el)) {
-      revealEl(el);
+  // Immediately reveal current hash target if opened with #section
+  if (window.location.hash && window.location.hash !== '#') {
+    const hashTarget = document.querySelector(window.location.hash);
+    if (hashTarget) revealSectionImmediately(hashTarget);
+  }
+
+  const revealThreshold = window.innerHeight + 120;
+  const toRevealInstant = [];
+  const toObserve = [];
+  allTargets.forEach(el => {
+    if (!pending.has(el)) return;
+    const rect = el.getBoundingClientRect();
+    if (rect.height !== 0 && rect.top < revealThreshold) {
+      toRevealInstant.push(el);
     } else {
-      el.classList.remove('is-revealed');
-      revealObserver.observe(el);
+      toObserve.push(el);
     }
   });
+  toRevealInstant.forEach(el => revealEl(el, true));
+  toObserve.forEach(el => {
+    el.classList.remove('is-revealed', 'is-instant');
+    revealObserver.observe(el);
+  });
 
-  if (targets.size > 0) {
+  if (pending.size > 0) {
     window.addEventListener('scroll', onScrollCheck, { passive: true });
     window.addEventListener('resize', onScrollCheck, { passive: true });
-    window.addEventListener('hashchange', onScrollCheck, { passive: true });
+    window.addEventListener('hashchange', onHashOrNav, { passive: true });
     window.addEventListener('load', onScrollCheck, { once: true });
+    document.addEventListener('click', onHashOrNav);
   }
 }
 
@@ -422,10 +569,43 @@ function escapeAttr(str) {
   return escapeText(str).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
+/**
+ * Subtle cursor glow inside main section cards (hover-capable devices & motion allowed)
+ * Throttled via requestAnimationFrame.
+ */
+function initSectionCardGlow() {
+  if (prefersReducedMotion()) return;
+
+  document.querySelectorAll('main .section > .container').forEach(card => {
+    let rafId = null;
+    let lastX = 0;
+    let lastY = 0;
+
+    card.addEventListener(
+      'pointermove',
+      (e) => {
+        if (e.pointerType === 'touch') return;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        if (rafId !== null) return;
+
+        rafId = requestAnimationFrame(() => {
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty('--glow-x', `${Math.round(lastX - rect.left)}px`);
+          card.style.setProperty('--glow-y', `${Math.round(lastY - rect.top)}px`);
+          rafId = null;
+        });
+      },
+      { passive: true }
+    );
+  });
+}
+
 export function initInteractions() {
   initScrollProgress();
   initNavIndicator();
   initModalViewTransitions();
+  initSectionCardGlow();
   initProjectFilters();
   initScrollReveal();
   initCopyEmail();

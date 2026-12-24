@@ -75,7 +75,7 @@
 }
 
 .login-error-msg {
-  color: var(--danger, #ef4444);
+  color: var(--danger);
   font-size: var(--text-xs);
   margin-top: var(--space-3);
   display: none;
@@ -203,7 +203,7 @@
   font-size: var(--text-sm);
   font-weight: var(--font-medium);
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
   user-select: none;
 }
 
@@ -245,7 +245,7 @@
 
 .admin-tab-view {
   display: none;
-  animation: fadeIn var(--duration-fast) var(--ease-out);
+  animation: fadeIn var(--duration-fast) var(--ease-smooth);
 }
 
 .tab-header {
@@ -364,7 +364,7 @@
 
 .toggle-switch input:checked + .toggle-slider::before {
   transform: translateX(20px);
-  background-color: #fff;
+  background-color: var(--accent-contrast);
 }
 
 /* Admin Forms */
@@ -512,7 +512,7 @@
 }
 
 .btn-remove-item {
-  color: var(--danger, #ef4444);
+  color: var(--danger);
   background: transparent;
   border: none;
   cursor: pointer;
@@ -526,7 +526,7 @@
 }
 
 .btn-remove-item:hover {
-  background-color: rgba(239, 68, 68, 0.1);
+  background-color: var(--error-subtle);
 }
 
 /* Toast Notifications */
@@ -547,7 +547,7 @@
   z-index: 10000;
   transform: translateY(100px);
   opacity: 0;
-  transition: transform var(--transition-base), opacity var(--transition-base);
+  transition: transform var(--transition-medium), opacity var(--transition-medium);
 }
 
 .admin-toast.show {
@@ -560,5 +560,5 @@
 }
 
 .admin-toast.error {
-  border-left: 4px solid var(--danger, #ef4444);
+  border-left: 4px solid var(--danger);
 }

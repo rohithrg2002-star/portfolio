@@ -7,48 +7,105 @@ export function initNavigation() {
   const mobileToggle = document.querySelector('.mobile-menu-btn');
   const mobileOverlay = document.querySelector('.mobile-drawer-overlay');
   const mobileDrawer = document.querySelector('.mobile-drawer');
-  const mobileClose = document.querySelector('.mobile-drawer-close');
   const navLinks = document.querySelectorAll('.nav-link');
   const mobileNavLinks = document.querySelectorAll('.mobile-nav-link');
   const backToTopBtn = document.querySelector('.back-to-top');
 
-  // Sticky header border on scroll
-  const handleScroll = () => {
-    if (window.scrollY > 20) {
-      header?.classList.add('scrolled');
-    } else {
-      header?.classList.remove('scrolled');
+  let lastScrollY = Math.max(0, window.scrollY || 0);
+  let scrollTicking = false;
+  let isMenuOpen = false;
+
+  const hasKeyboardFocusInHeader = () => Boolean(header?.querySelector(':focus-visible'));
+
+  const syncHeaderVisibility = () => {
+    scrollTicking = false;
+    if (!header) return;
+
+    const currentY = Math.max(0, window.scrollY || 0);
+    const wasScrolled = header.classList.contains('scrolled');
+    const nowScrolled = currentY > 20;
+    if (wasScrolled !== nowScrolled) {
+      header.classList.toggle('scrolled', nowScrolled);
+      window.dispatchEvent(new CustomEvent('nav:scrolled-change'));
+    }
+
+    if (currentY <= 80 || isMenuOpen || hasKeyboardFocusInHeader()) {
+      header.classList.remove('is-hidden');
+      lastScrollY = currentY;
+      return;
+    }
+
+    const delta = currentY - lastScrollY;
+    if (delta > 8) {
+      header.classList.add('is-hidden');
+      lastScrollY = currentY;
+    } else if (delta < -8) {
+      header.classList.remove('is-hidden');
+      lastScrollY = currentY;
     }
   };
-  window.addEventListener('scroll', handleScroll, { passive: true });
-  handleScroll();
 
-  // Mobile Drawer Toggle
+  const onScroll = () => {
+    if (!scrollTicking) {
+      scrollTicking = true;
+      requestAnimationFrame(syncHeaderVisibility);
+    }
+  };
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  header?.addEventListener('focusin', () => {
+    if (hasKeyboardFocusInHeader()) {
+      header.classList.remove('is-hidden');
+    }
+  });
+  header?.addEventListener('focusout', () => {
+    requestAnimationFrame(() => {
+      if (!isMenuOpen && !hasKeyboardFocusInHeader() && window.scrollY > 80 && window.scrollY > lastScrollY) {
+        // Keep current visibility unless scrolled further down
+      }
+    });
+  });
+  syncHeaderVisibility();
+
+  // Mobile Dropdown Panel Toggle
   function openDrawer() {
     if (!mobileOverlay || !mobileDrawer) return;
+    isMenuOpen = true;
+    header?.classList.remove('is-hidden');
     mobileOverlay.classList.add('open');
+    mobileDrawer.setAttribute('aria-hidden', 'false');
+    mobileToggle?.setAttribute('aria-expanded', 'true');
     document.body.style.overflow = 'hidden';
-    requestAnimationFrame(() => mobileClose?.focus());
+    requestAnimationFrame(() => {
+      const firstFocusable = mobileDrawer.querySelector('a, button');
+      firstFocusable?.focus();
+    });
     document.addEventListener('keydown', handleDrawerKeyDown);
   }
 
-  function closeDrawer() {
+  function closeDrawer(restoreFocus = true) {
     if (!mobileOverlay || !mobileDrawer) return;
+    isMenuOpen = false;
     mobileOverlay.classList.remove('open');
+    mobileDrawer.setAttribute('aria-hidden', 'true');
+    mobileToggle?.setAttribute('aria-expanded', 'false');
     document.body.style.overflow = '';
-    mobileToggle?.focus();
+    if (restoreFocus) mobileToggle?.focus();
     document.removeEventListener('keydown', handleDrawerKeyDown);
   }
 
   function handleDrawerKeyDown(e) {
     if (e.key === 'Escape') {
-      closeDrawer();
+      closeDrawer(true);
       return;
     }
 
-    // Accessible Focus Trap within mobile drawer
+    // Accessible Focus Trap between header menu toggle button and mobile panel links
     if (e.key === 'Tab') {
-      const focusable = mobileDrawer.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+      const panelFocusables = Array.from(
+        mobileDrawer.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
+      ).filter(el => el.offsetParent !== null);
+      const focusable = mobileToggle ? [mobileToggle, ...panelFocusables] : panelFocusables;
       if (!focusable.length) return;
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
@@ -63,17 +120,27 @@ export function initNavigation() {
     }
   }
 
-  mobileToggle?.addEventListener('click', openDrawer);
-  mobileClose?.addEventListener('click', closeDrawer);
-  mobileOverlay?.addEventListener('click', (e) => {
-    if (e.target === mobileOverlay) closeDrawer();
+  mobileToggle?.addEventListener('click', () => {
+    if (isMenuOpen) closeDrawer(true);
+    else openDrawer();
   });
+  mobileOverlay?.addEventListener('click', (e) => {
+    if (e.target === mobileOverlay) closeDrawer(true);
+  });
+  window.addEventListener('resize', () => {
+    if (isMenuOpen && window.innerWidth >= 768) {
+      closeDrawer(false);
+    }
+  }, { passive: true });
 
-  // Close drawer when clicking mobile nav links
+  // Close panel when clicking mobile nav links or resume without pulling focus back to header
   mobileNavLinks.forEach(link => {
     link.addEventListener('click', () => {
-      closeDrawer();
+      closeDrawer(false);
     });
+  });
+  mobileDrawer?.querySelector('#mobile-resume-btn')?.addEventListener('click', () => {
+    closeDrawer(false);
   });
 
   // Back to top button

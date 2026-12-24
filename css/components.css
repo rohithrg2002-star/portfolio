@@ -19,7 +19,7 @@
   border: 1px solid transparent;
   cursor: pointer;
   text-decoration: none;
-  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), transform var(--transition-press);
   white-space: nowrap;
   user-select: none;
 }
@@ -51,7 +51,7 @@
 .btn-sm {
   padding: 0.45rem 0.8rem;
   font-size: var(--text-xs);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
 }
 
 .btn-icon {
@@ -64,16 +64,48 @@
   border: 1px solid transparent;
 }
 
+.btn-primary:focus-visible {
+  background-color: var(--accent-hover);
+  color: var(--accent-contrast);
+}
+
+.btn-primary:focus-visible svg.lucide-arrow-right,
+#hero-projects-btn:focus-visible svg,
+.case-study-btn:focus-visible svg {
+  transform: translateX(3px);
+}
+
+.btn-secondary:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.btn-ghost:focus-visible {
+  background-color: var(--surface-hover);
+  color: var(--text);
+}
+
+.btn-icon:focus-visible {
+  background-color: var(--surface-hover);
+  color: var(--text);
+  border-color: var(--border);
+}
+
 @media (hover: hover) {
   .btn-primary:hover {
     background-color: var(--accent-hover);
     color: var(--accent-contrast);
   }
 
+  .btn-primary:hover svg.lucide-arrow-right,
+  #hero-projects-btn:hover svg,
+  .case-study-btn:hover svg {
+    transform: translateX(3px);
+  }
+
   .btn-secondary:hover {
-    background-color: var(--surface-hover);
-    border-color: var(--border-strong);
-    color: var(--text);
+    border-color: var(--accent);
+    color: var(--accent);
   }
 
   .btn-ghost:hover {
@@ -107,9 +139,9 @@
 }
 
 .badge-accent {
-  background-color: var(--accent-subtle);
-  color: var(--accent);
-  border-color: var(--accent-muted);
+  background-color: var(--surface-raised);
+  color: var(--text-muted);
+  border-color: var(--border);
 }
 
 .status-indicator {
@@ -136,10 +168,15 @@
   transition: border-color var(--transition-fast), color var(--transition-fast);
 }
 
+.tech-chip:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 @media (hover: hover) {
   .tech-chip:hover {
-    border-color: var(--border-strong);
-    color: var(--text);
+    border-color: var(--accent);
+    color: var(--accent);
   }
 }
 
@@ -156,7 +193,7 @@
   font-weight: var(--font-semibold);
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--accent);
+  color: var(--text-muted);
   margin-bottom: var(--space-2);
 }
 

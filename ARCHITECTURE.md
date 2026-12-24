@@ -24,20 +24,20 @@
 | Path | Role | Loaded By |
 | :--- | :--- | :--- |
 | `index.html` | Semantic HTML5 shell, SEO/OG/JSON-LD metadata, sections, Case Study modal, footer | Browser entrypoint |
-| `css/tokens.css` | Design tokens: neutral dark/light palettes, single blue accent, Inter + mono typography, 4/8px spacing grid, radii, `--container-max: 1280px` | `index.html`, `admin.html` |
+| `css/tokens.css` | Design tokens: "Graphite and Emerald" dark/light palettes, Inter + mono (dates & tech tags), 4/8px spacing grid, 8px/12px radii, `--container-max: 1280px` | `index.html`, `admin.html` |
 | `css/base.css` | Reset, typography, `.skip-link`, `:focus-visible`, `.container`, `.section`, `prefers-reduced-motion` | `index.html`, `admin.html` |
 | `css/components.css` | Reusable primitives (`.btn*`, `.badge*`, `.status-indicator`, `.tech-chip`, `.section-header`) | `index.html`, `admin.html` |
 | `css/sections.css` | Responsive full-width desktop (`1280px`) section layouts (header, mobile drawer, hero, 2-col about/experience/projects/skills/contact, modal, footer) | `index.html` |
 | `data/content.js` | Central `CONTENT` & `DEFAULT_FEATURE_FLAGS` store + `localStorage` `deepMerge`/save/reset helpers | `js/render.js`, `admin.js` |
 | `js/main.js` | ES module bootstrapper (`initTheme`, `initNavigation`, `initRender`, `initInteractions`) + `storage` event listener for live Admin sync | `index.html` |
-| `js/interactions.js` | Motion & UI interactions: `2px` scroll progress (`scaleX`), sliding `.nav-indicator`, `IntersectionObserver` scroll reveal (12px rise + 60ms project card stagger), smooth dim/brighten tag filter, circular View Transition theme reveal, card-to-modal View Transition, and 2s `"Copied"` email feedback | `js/main.js` |
-| `js/theme.js` | `[data-theme="dark"\|"light"]` switcher, `prefers-color-scheme` system listener, `<meta name="theme-color">` sync, optional `onToggle` hook | `js/main.js` |
-| `js/nav.js` | Sticky `.site-header.scrolled`, mobile drawer focus trap (`Tab`/`Escape`), `IntersectionObserver` scrollspy (`nav:active-change` event), `.back-to-top` | `js/main.js` |
+| `js/interactions.js` | Motion & UI interactions: `2px` scroll progress (`scaleX` using cached scroll metrics), Hero gentle scroll fade, sliding soft-pill `.nav-indicator` behind active desktop nav link, one-shot `IntersectionObserver` (`threshold: 0.05`, `rootMargin: '0px 0px 120px 0px'`) scroll reveal (16px headings + accent line draw, 12px text/cards/skills staggered 100ms max 5 items, thumbnail `1.04 -> 1` scale without transforming `.project-card` or parents, batched DOM reads), `rAF`-throttled section card cursor glow, smooth dim/brighten tag filter, circular View Transition theme reveal, card-to-modal View Transition, and 2s `"Copied"` email feedback | `js/main.js` |
+| `js/theme.js` | `[data-theme="dark"\|"light"]` switcher, `prefers-color-scheme` system listener, `<meta name="theme-color">` synced from CSS `--bg`, optional `onToggle` hook | `js/main.js` |
+| `js/nav.js` | Floating header scroll compactness, scroll-down hide / scroll-up show (disabled when menu is open or header holds keyboard `:focus-visible`), mobile dropdown panel focus trap (`Tab`/`Escape`), `IntersectionObserver` scrollspy (`nav:active-change` event), `.back-to-top` | `js/main.js` |
 | `js/render.js` | Hydrates SEO, section headers/titles, Hero, About, Experience, Projects, Skills, Contact, Footer from `getActiveContent()` with `escapeHtml()` + `sanitizeUrl()`, applies all visibility flags, manages Case Study modal | `js/main.js` |
 | `js/modal.js` | Accessible dialog controller (`openModal`, `closeModal`, `setModalTransitionHook`) with `requestAnimationFrame` focus trap, `Escape`, backdrop click, trigger focus restoration | `js/render.js`, `js/interactions.js` |
 | `admin.html` / `admin.css` / `admin.js` | Full Admin Control Center (8 sidebar tabs, passcode gate + updater, section/header/feature/per-tile visibility toggles, live `localStorage` sync, `content.js` & JSON export/import) | Direct navigation (`/admin.html`) |
 | `assets/images/*` | `profile.jpg`, `nexis_erp_thumbnail.png`, `aether_db_thumbnail.png`, `opsflow_thumbnail.png`, `synthanalyze_thumbnail.png` | `data/content.js` |
-| `assets/resume.pdf` | Linked by Hero and mobile drawer Resume download buttons (currently a 48-byte placeholder) | `index.html`, `data/content.js` |
+| `assets/resume.pdf` | Valid PDF resume generated from placeholder `CONTENT` store; linked by desktop header, Hero, and mobile panel Resume download buttons | `index.html`, `data/content.js` |
 | `robots.txt`, `sitemap.xml` | Static SEO directives and section anchor sitemap | Crawlers |
 
 ### External CDN Dependencies (`index.html` & `admin.html`)
@@ -55,24 +55,25 @@
 ### Design Tokens (`css/tokens.css`)
 - **Layout**: `--container-max: 1280px` (full desktop viewport width with `32px` side padding; mobile single-column stacking to desktop 2-column grids for `#about`, `#experience`, `#projects`, `#skills`, `#contact`), `--header-height: 64px`.
 - **Typography**:
-  - `--font-sans`: `'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif`
-  - `--font-mono`: `'IBM Plex Mono', SFMono-Regular, Menlo, Monaco, Consolas, monospace` (used only for `.tech-chip`, `.logo-tag`, and `<code>`)
+  - `--font-sans`: `'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif` (`16.5px` body, `1.6` line-height, `70ch` max line width; hero title `clamp(2.25rem, 5vw, 3.5rem)` with `-0.03em` tracking)
+  - `--font-mono`: `'IBM Plex Mono', SFMono-Regular, Menlo, Monaco, Consolas, monospace` (used strictly for `.tech-chip` tech tags and `.timeline-meta span:first-child` dates)
   - Weights: `--font-normal` (`400`), `--font-medium` (`500`), `--font-semibold` (`600`), `--font-bold` (`700`).
-- **Spacing (4/8px grid)**: `--space-1` (`4px`) through `--space-6` (`24px`), `--space-8` (`32px`), `--space-10` (`40px`), `--space-12` (`48px`), `--space-16` (`64px`), `--space-20` (`80px`), `--space-24` (`96px`).
-- **Theme Palettes** (`data-theme="dark"` default or `data-theme="light"`, auto-detected via `prefers-color-scheme` when no explicit preference is stored):
-  - **Dark**: neutral surfaces (`--bg: #0a0a0b`, `--surface: #131316`, `--surface-raised: #1a1a1f`, `--surface-hover: #222228`), thin borders (`--border: #27272a`), single accent (`--accent: #3b82f6`, `--accent-hover: #60a5fa`).
-  - **Light**: neutral surfaces (`--bg: #fafafa`, `--surface: #ffffff`, `--surface-raised: #f4f4f5`, `--surface-hover: #e4e4e7`), borders (`--border: #e4e4e7`), single accent (`--accent: #2563eb`, `--accent-hover: #1d4ed8`).
+- **Spacing & Radii**: `--space-8` (`32px`) gap between main section cards; `--space-6` (`24px`) mobile / `--space-12` (`48px`) desktop padding inside `.section > .container` (`--surface`, `1px solid var(--border)`, `16px` radius `--radius-2xl`, while `#hero` remains open on `--bg`); inner cards (`.about-meta`, `.timeline-item`, `.project-card`, `.skills-group-row`, `.contact-card`) use `--bg` with `12px` radius; buttons/inputs use `8px` radius.
+- **Theme Palettes ("Graphite and Emerald")** (`data-theme="dark"` default or `data-theme="light"`, auto-detected via `prefers-color-scheme` when no explicit preference is stored):
+  - **Dark**: `--bg: #0C0E0D`, `--surface: #141716`, `--border: #262B29`, `--text: #ECEFED`, `--text-muted: #A3ACA7`, `--accent: #34D399`, `--accent-contrast: #0C0E0D`.
+  - **Light**: `--bg: #FAFAF9`, `--surface: #FFFFFF`, `--border: #E7E5E4`, `--text: #1C1917`, `--text-muted: #57534E`, `--accent: #047857`, `--accent-contrast: #FFFFFF`.
+  - **Accent Discipline**: `--accent` is reserved for links, the primary CTA button (`.btn-primary`), active navigation items (`.nav-link.active`, `.nav-indicator`), and `:focus-visible` focus rings. All colours live in `css/tokens.css`.
   - **Semantic Status**: `--success`, `--warning`, `--error`, `--danger` (`var(--error)`).
-  - **Timing Tokens (`css/tokens.css`)**: `--duration-fast` (`150ms`), `--duration-base` (`220ms`), `--duration-slow` (`320ms`), `--duration-theme` (`350ms`), `--ease-out` (`cubic-bezier(0.22, 1, 0.36, 1)`), `--ease-in-out` (`cubic-bezier(0.4, 0, 0.2, 1)`), and `--transition-fast`/`--transition-base`/`--transition-slow`.
-  - **Visual Restraint & Motion**: Zero gradients, glows, or `backdrop-filter` glassmorphism; thin `1px` borders, hover effects gated behind `@media (hover: hover)`, `:active` press scale (`0.97`), Hero staggered entrance (`0/80/160/240ms`, finishes `560ms`), View Transitions API for circular theme reveal and card-to-modal morphing (fade fallback where unsupported), and motion strictly limited to `transform` and `opacity` with content visible if JS fails.
+  - **Timing Tokens (`css/tokens.css`)**: `--ease-smooth` (`cubic-bezier(0.25, 0.8, 0.25, 1)`), `--duration-press` (`120ms`), `--duration-fast` (`250ms`), `--duration-medium` (`450ms`), `--duration-slow` (`800ms`), and `--transition-press`/`--transition-fast`/`--transition-medium`/`--transition-slow`.
+  - **Visual Restraint & Motion**: Minimal shadows (`--shadow-sm: none`), no gradients except the `6%` `--accent-glow` radial cursor spotlight inside `.section > .container::before` (with `overflow: clip` so sticky descendants still work, gated behind `@media (hover: hover)` and disabled under `prefers-reduced-motion`) and the floating `.site-header` / mobile panel backdrop-blurred `--header-bg` (`var(--surface)` fallback where `backdrop-filter` is unsupported), hover effects gated behind `@media (hover: hover)` (only `.project-card` lifts on hover; section cards brighten border only), `:active` press scale (`0.97` in `120ms`), Hero staggered entrance (`0/100/200/300/400ms`, finishes `1.2s`) + gentle scroll fade, View Transitions API (`450ms`) for circular theme reveal and card-to-modal morphing (fade fallback where unsupported), and scroll reveals strictly limited to `transform` and `opacity` (`800ms`, `100ms` stagger, `threshold: 0.05`, `rootMargin: '0px 0px 120px 0px'`, never transforming `.project-card` or its parents during reveal, with content visible if JS fails).
 
 ### Responsive Breakpoints
 - `640px`: 2-column `.projects-grid`, horizontal `.footer-inner`, 2-column admin `.form-2col`.
-- `768px`: shows `.desktop-nav` / hides `.mobile-menu-btn`; scales section vertical padding (`--space-16`) and `h1`/`h2`; expands `.about-layout` (`1.6fr 0.8fr`), `.timeline-item` (`260px 1fr`), `.skills-list-card` (2-col grid), and `.contact-card` (`1.5fr 1fr`).
+- `768px`: converts `.header-inner` to 3-column grid (`1fr auto 1fr`), shows `.desktop-nav` and `#header-resume-btn`, hides `.mobile-menu-btn` and `.mobile-drawer-overlay`; scales section vertical padding (`--space-16`) and `h1`/`h2`; expands `.about-layout` (`1.6fr 0.8fr`), `.timeline-item` (`260px 1fr`), `.skills-list-card` (2-col grid), and `.contact-card` (`1.5fr 1fr`).
 - `900px` (`admin.css`): collapses `.admin-sidebar` to `72px` icon rail.
 
 ### Accessibility
-- `.skip-link` jumps to `#about`; `section[id]` sets `scroll-margin-top` to clear the sticky 64px header on anchor navigation.
+- `.skip-link` jumps to `#about`; `section[id]`, `.section`, and `.project-card` set `scroll-margin-top: var(--header-clearance)` (`calc(12px + safe-area-inset-top + --header-height + 16px)`) so headings and cards clear the floating top bar.
 - `:focus-visible` draws a `2px solid var(--accent)` outline.
 - `@media (prefers-reduced-motion: reduce)` sets `scroll-behavior: auto`, collapses transitions/animations, disables `::view-transition-*` movement, and prevents JS View Transitions / scroll-reveal hiding.
 - `#case-study-modal` (with tech chips and `← Prev` / `Next →` project navigation) and `.mobile-drawer` trap `Tab`/`Shift+Tab` focus, dismiss on `Escape` or backdrop click, and restore focus to the triggering element.
@@ -81,8 +82,8 @@
 
 ## 4. HTML DOM Contracts (`index.html`)
 
-- `<header class="site-header">`: `.site-logo`, `.desktop-nav` (`#about`..`#contact`), `#theme-toggle`, `.mobile-menu-btn`.
-- `.mobile-drawer-overlay` -> `.mobile-drawer`: `.mobile-drawer-close`, `.mobile-nav-links`, `.mobile-drawer-footer` (Resume link).
+- `<header class="site-header">`: `.site-logo`, `.desktop-nav` (`#about`..`#contact`), `#theme-toggle`, `#header-resume-btn`, `.mobile-menu-btn`.
+- `.mobile-drawer-overlay` -> `#mobile-menu-panel.mobile-drawer`: `.mobile-nav-links`, `.mobile-drawer-footer` (`#mobile-resume-btn`).
 - `<main id="main-content">`:
   - `#hero`: `.hero-status-pill`, `h1.hero-title`, `.hero-role`, `.hero-value-prop`, `.hero-actions` (`#projects` primary button, `#hero-resume-btn` secondary download button), `.hero-socials` (`[data-social="github"|"linkedin"|"email"]`).
   - `#about`: `#about-content` (hydrated with `.about-layout` splitting `.about-bio` and `.about-meta`).

@@ -140,7 +140,7 @@ export function applyFeatureFlags(flags) {
     const heroProjectsBtn = document.getElementById('hero-projects-btn');
     if (heroProjectsBtn) heroProjectsBtn.style.display = f.heroProjectsBtn !== false ? '' : 'none';
 
-    document.querySelectorAll('a[download][href*="resume"], #hero-resume-btn').forEach(a => {
+    document.querySelectorAll('a[download][href*="resume"], #hero-resume-btn, #header-resume-btn, #mobile-resume-btn').forEach(a => {
       a.style.display = f.resumeDownload !== false ? '' : 'none';
     });
 
@@ -203,12 +203,18 @@ function renderHero(content) {
   const projBtnText = document.querySelector('#hero-projects-btn span');
   if (projBtnText && hero.projectsCtaText) projBtnText.textContent = hero.projectsCtaText;
 
+  const resumeHref = profile.resumeUrl ? sanitizeUrl(profile.resumeUrl, 'assets/resume.pdf') : '';
   const resumeBtn = document.getElementById('hero-resume-btn');
   if (resumeBtn) {
-    if (profile.resumeUrl) resumeBtn.href = sanitizeUrl(profile.resumeUrl, 'assets/resume.pdf');
+    if (resumeHref) resumeBtn.href = resumeHref;
     const resSpan = resumeBtn.querySelector('span');
     if (resSpan && hero.resumeCtaText) resSpan.textContent = hero.resumeCtaText;
   }
+
+  ['header-resume-btn', 'mobile-resume-btn'].forEach(id => {
+    const btn = document.getElementById(id);
+    if (btn && resumeHref) btn.href = resumeHref;
+  });
 
   const githubLink = document.querySelector('.hero-socials a[data-social="github"]');
   if (githubLink && profile.github) githubLink.href = sanitizeUrl(profile.github);
