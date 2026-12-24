@@ -1,502 +1,502 @@
 /**
  * Content Hydration, Feature Flag Dispatcher, and Case Study Modal Controller
- * Renders dynamically from getActiveContent() and honors getActiveFeatureFlags()
+ * Renders dynamically from getActiveContent() with HTML escaping and safe URL checks.
  */
 
 import { getActiveContent, getActiveFeatureFlags } from '../data/content.js';
-import { openModal, closeModal, initModalListeners } from './modal.js';
+import { openModal, initModalListeners } from './modal.js';
+
+let modalInitialized = false;
+
+function escapeHtml(value) {
+  if (value === null || value === undefined) return '';
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function sanitizeUrl(url, fallback = '#') {
+  if (!url || typeof url !== 'string') return fallback;
+  const trimmed = url.trim();
+  if (
+    trimmed.startsWith('https://') ||
+    trimmed.startsWith('http://') ||
+    trimmed.startsWith('mailto:') ||
+    trimmed.startsWith('/') ||
+    trimmed.startsWith('#') ||
+    /^[a-zA-Z0-9._-]+(\/[a-zA-Z0-9._-]+)*$/.test(trimmed)
+  ) {
+    return trimmed;
+  }
+  return fallback;
+}
 
 export function initRender() {
   const content = getActiveContent();
   const flags = getActiveFeatureFlags();
 
+  renderSeo(content);
+  renderSectionHeaders(content, flags);
   renderHero(content);
   renderAbout(content);
   renderExperience(content);
   renderProjects(content);
-  renderSkills(content);
-  renderWriting(content);
-  renderOpenSource(content);
-  renderContactInfo(content);
-  renderGithubCalendar();
+  renderSkills(content, flags);
+  renderContact(content);
+  renderFooter(content);
 
   applyFeatureFlags(flags);
 
-  initModalListeners();
-  setupCaseStudyModal();
+  if (!modalInitialized) {
+    initModalListeners();
+    setupCaseStudyModal();
+    modalInitialized = true;
+  }
+
+  if (window.lucide && typeof window.lucide.createIcons === 'function') {
+    window.lucide.createIcons();
+  }
 }
 
-/**
- * Apply Section and Feature Visibility Flags
- */
+function renderSeo(content) {
+  const seo = content.seo || {};
+  if (seo.title) document.title = seo.title;
+
+  const metaDesc = document.querySelector('meta[name="description"]');
+  if (metaDesc && seo.description) metaDesc.setAttribute('content', seo.description);
+
+  const canonical = document.querySelector('link[rel="canonical"]');
+  if (canonical && seo.canonicalUrl) canonical.setAttribute('href', sanitizeUrl(seo.canonicalUrl, 'https://alexcarter.dev/'));
+}
+
+function renderSectionHeaders(content, flags) {
+  const sections = content.sections || {};
+  const headerFlags = flags?.sectionHeaders || {};
+
+  ['about', 'experience', 'projects', 'skills', 'contact'].forEach(secId => {
+    const secEl = document.getElementById(secId);
+    if (!secEl) return;
+
+    const headerEl = secEl.querySelector('.section-header');
+    const labelEl = secEl.querySelector('.section-label');
+    const titleEl = secEl.querySelector('.section-title');
+    const meta = sections[secId] || {};
+    const vis = headerFlags[secId] || { showLabel: true, showTitle: true };
+
+    if (labelEl) {
+      if (meta.label) labelEl.textContent = meta.label;
+      labelEl.style.display = vis.showLabel !== false ? '' : 'none';
+    }
+
+    if (titleEl) {
+      if (secId === 'contact' && content.contact?.heading) {
+        titleEl.textContent = content.contact.heading;
+      } else if (meta.title) {
+        titleEl.textContent = meta.title;
+      }
+      titleEl.style.display = vis.showTitle !== false ? '' : 'none';
+    }
+
+    if (headerEl) {
+      headerEl.style.display = (vis.showLabel === false && vis.showTitle === false) ? 'none' : '';
+    }
+  });
+}
+
 export function applyFeatureFlags(flags) {
   if (!flags) return;
 
-  // 1. Section Level Toggles
   const sectionMap = {
     hero: document.getElementById('hero'),
     about: document.getElementById('about'),
     experience: document.getElementById('experience'),
     projects: document.getElementById('projects'),
     skills: document.getElementById('skills'),
-    lab: document.getElementById('lab'),
-    writing: document.getElementById('writing'),
     contact: document.getElementById('contact')
   };
 
   Object.entries(flags.sections || {}).forEach(([secId, isEnabled]) => {
     const el = sectionMap[secId];
-    if (el) {
-      el.style.display = isEnabled ? '' : 'none';
-    }
+    if (el) el.style.display = isEnabled !== false ? '' : 'none';
 
-    // Also update navigation links
-    const desktopLinks = document.querySelectorAll(`.desktop-nav a[href="#${secId}"]`);
-    const mobileLinks = document.querySelectorAll(`.mobile-nav-link[href="#${secId}"]`);
-    desktopLinks.forEach(link => { link.style.display = isEnabled ? '' : 'none'; });
-    mobileLinks.forEach(link => {
+    document.querySelectorAll(`.desktop-nav a[href="#${secId}"]`).forEach(link => {
+      link.style.display = isEnabled !== false ? '' : 'none';
+    });
+    document.querySelectorAll(`.mobile-nav-link[href="#${secId}"]`).forEach(link => {
       const parentLi = link.closest('li');
-      if (parentLi) parentLi.style.display = isEnabled ? '' : 'none';
+      if (parentLi) parentLi.style.display = isEnabled !== false ? '' : 'none';
     });
   });
 
-  // 2. Feature Level Toggles
   if (flags.features) {
-    // Three.js Background Canvas
-    const canvas = document.getElementById('hero-three-canvas');
-    if (canvas) canvas.style.display = flags.features.threeBackground ? '' : 'none';
+    const f = flags.features;
 
-    // Command Palette Trigger
-    const palTrigger = document.getElementById('palette-toggle');
-    if (palTrigger) palTrigger.style.display = flags.features.commandPalette ? '' : 'none';
-
-    // Terminal Drawer Trigger
-    const termTrigger = document.getElementById('terminal-toggle');
-    if (termTrigger) termTrigger.style.display = flags.features.terminalDrawer ? '' : 'none';
-
-    // Availability Badge Pill
     const availBadge = document.querySelector('.hero-status-pill');
-    if (availBadge) availBadge.style.display = flags.features.availabilityBadge ? '' : 'none';
+    if (availBadge) availBadge.style.display = f.availabilityBadge !== false ? '' : 'none';
 
-    // Theme Switcher Toggle
-    const themeBtn = document.getElementById('theme-toggle');
-    if (themeBtn) themeBtn.style.display = flags.features.themeToggle ? '' : 'none';
+    const heroProjectsBtn = document.getElementById('hero-projects-btn');
+    if (heroProjectsBtn) heroProjectsBtn.style.display = f.heroProjectsBtn !== false ? '' : 'none';
 
-    // Resume Download Buttons
-    const resumeLinks = document.querySelectorAll('a[download][href*="resume"]');
-    resumeLinks.forEach(a => { a.style.display = flags.features.resumeDownload ? '' : 'none'; });
-
-    // Case Study Buttons
-    const caseStudyBtns = document.querySelectorAll('.case-study-btn');
-    caseStudyBtns.forEach(btn => { btn.style.display = flags.features.caseStudyModal ? '' : 'none'; });
-  }
-
-  // 3. Lab Module Toggles
-  if (flags.labModules) {
-    const labModuleMap = {
-      bugHunt: { tab: '.playground-tab[data-tab="bug-hunt"]', panel: '#panel-bug-hunt' },
-      apiPlayground: { tab: '.playground-tab[data-tab="api-playground"]', panel: '#panel-api-playground' },
-      erpSandbox: { tab: '.playground-tab[data-tab="erp-sandbox"]', panel: '#panel-erp-sandbox' },
-      gitTimeline: { tab: '.playground-tab[data-tab="git-timeline"]', panel: '#panel-git-timeline' },
-      howIDebug: { tab: '.playground-tab[data-tab="how-i-debug"]', panel: '#panel-how-i-debug' },
-      pipelineSimulator: { tab: '.playground-tab[data-tab="pipeline-simulator"]', panel: '#panel-pipeline-simulator' }
-    };
-
-    let firstVisibleTab = null;
-    let activeTabHidden = false;
-
-    Object.entries(flags.labModules).forEach(([modKey, isEnabled]) => {
-      const config = labModuleMap[modKey];
-      if (!config) return;
-
-      const tabEl = document.querySelector(config.tab);
-      const panelEl = document.querySelector(config.panel);
-
-      if (tabEl) {
-        tabEl.style.display = isEnabled ? '' : 'none';
-        if (isEnabled && !firstVisibleTab) firstVisibleTab = tabEl;
-        if (!isEnabled && tabEl.classList.contains('active')) activeTabHidden = true;
-      }
-      if (panelEl) {
-        if (!isEnabled) {
-          panelEl.style.display = 'none';
-          panelEl.classList.remove('active');
-        }
-      }
+    document.querySelectorAll('a[download][href*="resume"], #hero-resume-btn').forEach(a => {
+      a.style.display = f.resumeDownload !== false ? '' : 'none';
     });
 
-    // If currently active tab was hidden, switch to first visible tab
-    if (activeTabHidden && firstVisibleTab) {
-      firstVisibleTab.click();
-    }
+    const heroSocials = document.querySelector('.hero-socials');
+    if (heroSocials) heroSocials.style.display = f.heroSocials !== false ? '' : 'none';
+
+    const aboutMeta = document.querySelector('.about-meta');
+    if (aboutMeta) aboutMeta.style.display = f.aboutMeta !== false ? '' : 'none';
+
+    document.querySelectorAll('.project-thumb-box').forEach(el => {
+      el.style.display = f.projectThumbnails !== false ? '' : 'none';
+    });
+
+    document.querySelectorAll('.case-study-btn').forEach(btn => {
+      btn.style.display = f.caseStudyModal !== false ? '' : 'none';
+    });
+
+    const contactGithub = document.getElementById('contact-github-link');
+    const contactLinkedin = document.getElementById('contact-linkedin-link');
+    if (contactGithub) contactGithub.style.display = f.contactSocials !== false ? '' : 'none';
+    if (contactLinkedin) contactLinkedin.style.display = f.contactSocials !== false ? '' : 'none';
+
+    const themeBtn = document.getElementById('theme-toggle');
+    if (themeBtn) themeBtn.style.display = f.themeToggle !== false ? '' : 'none';
+
+    const footerEl = document.querySelector('.site-footer');
+    if (footerEl) footerEl.style.display = f.footer !== false ? '' : 'none';
+
+    const sitemapLink = document.getElementById('footer-sitemap-link');
+    if (sitemapLink) sitemapLink.style.display = f.footerSitemap !== false ? '' : 'none';
+
+    const backToTopBtn = document.querySelector('.back-to-top');
+    if (backToTopBtn) backToTopBtn.style.display = f.footerBackToTop !== false ? '' : 'none';
   }
 }
 
-/**
- * Render Hero Section
- */
 function renderHero(content) {
-  const { profile, hero } = content;
-  if (!hero) return;
+  const { profile = {}, hero = {} } = content;
 
   const titleEl = document.querySelector('.hero-title');
   if (titleEl && profile.name) titleEl.textContent = profile.name;
 
-  const logoEls = document.querySelectorAll('.site-logo span:first-child');
-  logoEls.forEach(el => { if (profile.name) el.textContent = profile.name; });
+  const roleEl = document.querySelector('.hero-role');
+  if (roleEl && (profile.roleTag || profile.title)) {
+    roleEl.textContent = profile.roleTag || profile.title;
+  }
 
-  const roleTag = document.querySelector('.logo-tag');
-  if (roleTag && profile.roleTag) roleTag.textContent = profile.roleTag;
+  document.querySelectorAll('.site-logo').forEach(el => {
+    if (profile.name) el.textContent = profile.name;
+  });
 
   const badgeText = document.querySelector('.hero-status-pill .badge');
   if (badgeText && profile.availability) {
-    badgeText.innerHTML = `
-      <span class="status-indicator"></span>
-      ${profile.availability}
-    `;
+    badgeText.innerHTML = `<span class="status-indicator"></span>${escapeHtml(profile.availability)}`;
   }
 
   const valuePropEl = document.querySelector('.hero-value-prop');
   if (valuePropEl && hero.valueProp) valuePropEl.textContent = hero.valueProp;
 
-  const summaryEl = document.querySelector('.hero-summary');
-  if (summaryEl && hero.summary) summaryEl.textContent = hero.summary;
+  const projBtnText = document.querySelector('#hero-projects-btn span');
+  if (projBtnText && hero.projectsCtaText) projBtnText.textContent = hero.projectsCtaText;
 
-  // Social Links in Hero
-  const githubLink = document.querySelector('.hero-socials a[href*="github"]');
-  if (githubLink && profile.github) githubLink.href = profile.github;
+  const resumeBtn = document.getElementById('hero-resume-btn');
+  if (resumeBtn) {
+    if (profile.resumeUrl) resumeBtn.href = sanitizeUrl(profile.resumeUrl, 'assets/resume.pdf');
+    const resSpan = resumeBtn.querySelector('span');
+    if (resSpan && hero.resumeCtaText) resSpan.textContent = hero.resumeCtaText;
+  }
 
-  const linkedinLink = document.querySelector('.hero-socials a[href*="linkedin"]');
-  if (linkedinLink && profile.linkedin) linkedinLink.href = profile.linkedin;
+  const githubLink = document.querySelector('.hero-socials a[data-social="github"]');
+  if (githubLink && profile.github) githubLink.href = sanitizeUrl(profile.github);
 
-  const mailLink = document.querySelector('.hero-socials a[href^="mailto:"]');
+  const linkedinLink = document.querySelector('.hero-socials a[data-social="linkedin"]');
+  if (linkedinLink && profile.linkedin) linkedinLink.href = sanitizeUrl(profile.linkedin);
+
+  const mailLink = document.querySelector('.hero-socials a[data-social="email"]');
   if (mailLink && profile.email) {
-    mailLink.href = `mailto:${profile.email}`;
+    mailLink.href = `mailto:${encodeURIComponent(profile.email)}`;
     const span = mailLink.querySelector('span');
     if (span) span.textContent = profile.email;
   }
 }
 
-/**
- * Render About Section
- */
 function renderAbout(content) {
   const container = document.getElementById('about-content');
   if (!container || !content.about) return;
 
-  const { paragraphs, stats } = content.about;
-  const bioHtml = (paragraphs || []).map(p => `<p>${p}</p>`).join('');
+  const { paragraphs = [] } = content.about;
+  const bioHtml = paragraphs.map(p => `<p>${escapeHtml(p)}</p>`).join('');
 
-  const statsHtml = (stats || []).map(s => `
-    <div class="stat-card">
-      <div class="stat-value">
-        ${s.value}${s.unit ? `<span class="stat-unit">${s.unit}</span>` : ''}
-      </div>
-      <div class="stat-label">${s.label}</div>
-      <div class="stat-detail">${s.detail}</div>
-    </div>
-  `).join('');
+  const location = content.profile?.location
+    ? `<span><strong>Location</strong> ${escapeHtml(content.profile.location)}</span>`
+    : '';
+  const availability = content.profile?.availability
+    ? `<span><strong>Status</strong> ${escapeHtml(content.profile.availability)}</span>`
+    : '';
 
   container.innerHTML = `
-    <div class="about-grid">
+    <div class="about-layout">
       <div class="about-bio">
         ${bioHtml}
-        <div style="margin-top: var(--space-4); display: flex; flex-wrap: wrap; gap: var(--space-4); font-size: var(--text-sm); color: var(--text-muted);">
-          <span><strong>Location:</strong> ${content.profile?.location || ''}</span>
-          <span><strong>Availability:</strong> ${content.profile?.availability || ''}</span>
-        </div>
       </div>
-      <div class="about-stats-grid">
-        ${statsHtml}
-      </div>
+      ${(location || availability) ? `<div class="about-meta">${location}${availability}</div>` : ''}
     </div>
   `;
 }
 
-/**
- * Render Experience Section
- */
 function renderExperience(content) {
   const container = document.getElementById('experience-list');
   if (!container || !content.experience) return;
 
-  const itemsHtml = content.experience.map(exp => `
-    <div class="timeline-item">
-      <div class="timeline-period">${exp.period}</div>
-      <div class="timeline-content">
-        <header class="timeline-header">
-          <div>
-            <h3 class="timeline-role">${exp.role} <span class="timeline-company">@ ${exp.company}</span></h3>
-          </div>
-          <span class="timeline-location">${exp.location}</span>
-        </header>
+  const visibleItems = content.experience.filter(exp => exp.visible !== false);
+
+  if (!visibleItems.length) {
+    container.innerHTML = `<p style="color: var(--text-muted);">No visible experience entries.</p>`;
+    return;
+  }
+
+  const itemsHtml = visibleItems.map(exp => `
+    <article class="timeline-item">
+      <header class="timeline-header">
+        <h3 class="timeline-role">${escapeHtml(exp.role)}</h3>
+        <div class="timeline-company">${escapeHtml(exp.company)}</div>
+        <div class="timeline-meta">
+          <span>${escapeHtml(exp.period)}</span>
+          ${exp.location ? `<span>${escapeHtml(exp.location)}</span>` : ''}
+        </div>
+      </header>
+      <div class="timeline-body">
         <ul class="timeline-bullets">
-          ${(exp.bullets || []).map(b => `<li class="timeline-bullet">${b}</li>`).join('')}
+          ${(exp.bullets || []).map(b => `<li class="timeline-bullet">${escapeHtml(b)}</li>`).join('')}
         </ul>
         <div class="timeline-skills">
-          ${(exp.skills || []).map(s => `<span class="tech-chip">${s}</span>`).join('')}
+          ${(exp.skills || []).map(s => `<span class="tech-chip">${escapeHtml(s)}</span>`).join('')}
         </div>
       </div>
-    </div>
+    </article>
   `).join('');
 
-  container.innerHTML = `
-    <div class="timeline-container">
-      ${itemsHtml}
-    </div>
-  `;
+  container.innerHTML = `<div class="timeline-container">${itemsHtml}</div>`;
 }
 
-/**
- * Render Featured Projects
- */
 function renderProjects(content) {
   const container = document.getElementById('projects-grid');
   if (!container || !content.projects) return;
 
-  const cardsHtml = content.projects.map(proj => `
-    <article class="project-card" data-project-id="${proj.id}">
-      <div class="project-thumb-box">
-        <img src="${proj.thumbnail}" alt="${proj.title}" class="project-thumb-img" loading="lazy" width="600" height="338" onerror="this.src='assets/images/profile.jpg'">
-        ${proj.badge ? `<span class="badge badge-accent project-badge-tag">${proj.badge}</span>` : ''}
-      </div>
-      <div class="project-card-body">
-        <div class="project-meta-line">
-          <span class="project-category">${proj.category}</span>
-          <span class="project-role-chip">${proj.role}</span>
+  const visibleProjects = content.projects.filter(proj => proj.visible !== false);
+
+  if (!visibleProjects.length) {
+    container.innerHTML = `<p style="color: var(--text-muted);">No visible projects.</p>`;
+    return;
+  }
+
+  const cardsHtml = visibleProjects.map(proj => {
+    const thumbUrl = sanitizeUrl(proj.thumbnail, 'assets/images/profile.jpg');
+    const githubUrl = sanitizeUrl(proj.github, 'https://github.com');
+    return `
+      <article class="project-card" data-project-id="${escapeHtml(proj.id)}">
+        <div class="project-thumb-box">
+          <img src="${escapeHtml(thumbUrl)}" alt="${escapeHtml(proj.title)}" class="project-thumb-img" loading="lazy" width="600" height="338">
         </div>
-        <h3 class="project-card-title">${proj.title}</h3>
-        <p class="project-card-summary">${proj.summary}</p>
-        <div class="project-outcome-box">
-          <i data-lucide="check-circle-2"></i>
-          <span>${proj.outcome}</span>
+        <div class="project-card-body">
+          <div class="project-meta-line">
+            <span class="project-category">${escapeHtml(proj.category)}</span>
+            <span class="project-role-chip">${escapeHtml(proj.role)}</span>
+          </div>
+          <h3 class="project-card-title">${escapeHtml(proj.title)}</h3>
+          <p class="project-card-summary">${escapeHtml(proj.summary)}</p>
+          ${proj.outcome ? `
+            <div class="project-outcome-box">
+              <i data-lucide="check-circle-2"></i>
+              <span>${escapeHtml(proj.outcome)}</span>
+            </div>
+          ` : ''}
+          <div class="project-card-tags">
+            ${(proj.tags || []).map(t => `<span class="tech-chip">${escapeHtml(t)}</span>`).join('')}
+          </div>
+          <footer class="project-card-footer">
+            <button type="button" class="btn btn-sm btn-primary case-study-btn" data-project="${escapeHtml(proj.id)}" aria-haspopup="dialog">
+              <span>Case Study</span>
+              <i data-lucide="arrow-right" style="width: 14px; height: 14px;"></i>
+            </button>
+            <a href="${escapeHtml(githubUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-ghost btn-icon" aria-label="View ${escapeHtml(proj.title)} on GitHub" title="View Source on GitHub">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+            </a>
+          </footer>
         </div>
-        <div class="project-card-tags">
-          ${(proj.tags || []).map(t => `<span class="tech-chip">${t}</span>`).join('')}
-        </div>
-        <footer class="project-card-footer">
-          <button class="btn btn-sm btn-primary case-study-btn" data-project="${proj.id}" aria-haspopup="dialog">
-            <span>Case Study</span>
-            <i data-lucide="arrow-right" style="width: 14px; height: 14px;"></i>
-          </button>
-          <a href="${proj.github}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-ghost btn-icon" aria-label="View ${proj.title} on GitHub" title="View Source on GitHub">
-            <i data-lucide="github"></i>
-          </a>
-        </footer>
-      </div>
-    </article>
-  `).join('');
+      </article>
+    `;
+  }).join('');
 
   container.innerHTML = cardsHtml;
 }
 
-/**
- * Render Skills Section
- */
-function renderSkills(content) {
+function renderSkills(content, flags) {
   const container = document.getElementById('skills-container');
   if (!container || !content.skills) return;
 
-  const categoryIcons = {
-    "ERP & Business Systems": "layers",
-    "Backend & Architecture": "server",
-    "Cloud & DevOps": "cloud",
-    "Frontend & UI": "layout",
-    "Engineering Practices": "cpu"
-  };
+  const hidden = flags?.hiddenSkills || {};
+  const visibleCategories = Object.entries(content.skills).filter(([cat]) => hidden[cat] !== true);
 
-  const categoriesHtml = Object.entries(content.skills).map(([category, skills]) => `
-    <div class="skills-category-card">
-      <h3 class="skills-category-title">
-        <i data-lucide="${categoryIcons[category] || 'code-2'}"></i>
-        <span>${category}</span>
-      </h3>
+  if (!visibleCategories.length) {
+    container.innerHTML = `<p style="color: var(--text-muted);">No visible skill categories.</p>`;
+    return;
+  }
+
+  const rowsHtml = visibleCategories.map(([category, skills]) => `
+    <div class="skills-group-row">
+      <div class="skills-group-title">${escapeHtml(category)}</div>
       <div class="skills-chips-wrap">
-        ${(skills || []).map(s => `<span class="tech-chip">${s}</span>`).join('')}
+        ${(skills || []).map(s => `<span class="tech-chip">${escapeHtml(s)}</span>`).join('')}
       </div>
     </div>
   `).join('');
 
-  container.innerHTML = `
-    <div class="skills-categories-grid">
-      ${categoriesHtml}
-    </div>
-  `;
+  container.innerHTML = `<div class="skills-list-card">${rowsHtml}</div>`;
 }
 
-/**
- * Render Writing Section
- */
-function renderWriting(content) {
-  const blogGrid = document.querySelector('#writing .blog-grid');
-  if (!blogGrid || !content.writing) return;
-
-  const articlesHtml = content.writing.map(art => `
-    <article class="blog-card" tabindex="0">
-      <span class="blog-date">${art.date}</span>
-      <h3 class="blog-card-title">${art.title}</h3>
-      <p class="blog-card-excerpt">${art.excerpt}</p>
-      <a href="${art.link || '#'}" class="blog-read-more">Read Architecture Notes <i data-lucide="arrow-right"></i></a>
-    </article>
-  `).join('');
-
-  blogGrid.innerHTML = articlesHtml;
-}
-
-/**
- * Render Open Source Section
- */
-function renderOpenSource(content) {
-  if (!content.openSource) return;
-
-  // Metrics
-  const { metrics, repos } = content.openSource;
-  if (metrics) {
-    const starEl = document.querySelector('.os-metric:nth-child(1) .os-metric-num');
-    if (starEl && metrics.stars) starEl.textContent = metrics.stars;
-
-    const contribEl = document.querySelector('.os-metric:nth-child(2) .os-metric-num');
-    if (contribEl && metrics.contributions) contribEl.textContent = metrics.contributions;
-
-    const repoEl = document.querySelector('.os-metric:nth-child(3) .os-metric-num');
-    if (repoEl && metrics.repos) repoEl.textContent = metrics.repos;
-  }
-
-  // Repositories List
-  const repoList = document.querySelector('.os-repos-list');
-  if (repoList && repos) {
-    const reposHtml = repos.map(r => `
-      <div class="os-repo-item">
-        <div class="os-repo-header">
-          <h4>${r.name}</h4>
-          <span class="os-stars-badge"><i data-lucide="star"></i> ${r.stars}</span>
-        </div>
-        <p style="font-size: var(--text-sm); color: var(--text-muted); line-height: var(--leading-normal);">
-          ${r.desc}
-        </p>
-        <div class="os-repo-tags">
-          ${(r.tags || []).map(t => `<span>${t}</span>`).join('')}
-        </div>
-      </div>
-    `).join('');
-    repoList.innerHTML = reposHtml;
-  }
-}
-
-/**
- * Render Contact Details
- */
-function renderContactInfo(content) {
+function renderContact(content) {
   const contact = content.contact || {};
-  const email = contact.email || content.profile?.email;
-  const location = contact.location || content.profile?.location;
+  const profile = content.profile || {};
+  const email = contact.email || profile.email || '';
+  const location = contact.location || profile.location || '';
 
-  const emailLink = document.querySelector('.contact-direct-link');
-  if (emailLink && email) {
-    emailLink.href = `mailto:${email}`;
-    const span = emailLink.querySelector('span');
-    if (span) span.textContent = email;
+  const descEl = document.getElementById('contact-description');
+  if (descEl && contact.description) descEl.textContent = contact.description;
+
+  const mailtoBtn = document.getElementById('contact-mailto-btn');
+  if (mailtoBtn) {
+    if (email) mailtoBtn.href = `mailto:${encodeURIComponent(email)}`;
+    const span = mailtoBtn.querySelector('span');
+    if (span && contact.ctaText) span.textContent = contact.ctaText;
   }
 
-  const locEl = document.querySelector('.contact-detail-item:nth-child(1) .contact-detail-val');
+  const emailText = document.getElementById('contact-email-display');
+  if (emailText && email) {
+    emailText.href = `mailto:${encodeURIComponent(email)}`;
+    emailText.textContent = email;
+  }
+
+  const locEl = document.getElementById('contact-location-display');
   if (locEl && location) locEl.textContent = location;
 
-  const respEl = document.querySelector('.contact-detail-item:nth-child(2) .contact-detail-val');
-  if (respEl && contact.responseTime) respEl.textContent = contact.responseTime;
+  const ghLink = document.getElementById('contact-github-link');
+  if (ghLink && profile.github) ghLink.href = sanitizeUrl(profile.github);
 
-  const prefEl = document.querySelector('.contact-detail-item:nth-child(3) .contact-detail-val');
-  if (prefEl && contact.preferredChannels) prefEl.textContent = contact.preferredChannels;
+  const liLink = document.getElementById('contact-linkedin-link');
+  if (liLink && profile.linkedin) liLink.href = sanitizeUrl(profile.linkedin);
 }
 
-/**
- * Setup Case Study Modal Triggering
- */
+function renderFooter(content) {
+  const profile = content.profile || {};
+  const footer = content.footer || {};
+
+  const footerMeta = document.getElementById('footer-copyright');
+  if (footerMeta) {
+    footerMeta.textContent = footer.copyright || (profile.name ? `© 2026 ${profile.name}.` : '');
+  }
+
+  const footerGh = document.getElementById('footer-github-link');
+  if (footerGh && profile.github) footerGh.href = sanitizeUrl(profile.github);
+
+  const footerLi = document.getElementById('footer-linkedin-link');
+  if (footerLi && profile.linkedin) footerLi.href = sanitizeUrl(profile.linkedin);
+}
+
+function renderCaseStudyContent(modalBody, project, visibleProjects) {
+  const { caseStudy } = project;
+  const githubUrl = sanitizeUrl(project.github, 'https://github.com');
+  const idx = visibleProjects.findIndex(p => p.id === project.id);
+  const prevProj = idx > 0 ? visibleProjects[idx - 1] : null;
+  const nextProj = idx >= 0 && idx < visibleProjects.length - 1 ? visibleProjects[idx + 1] : null;
+
+  modalBody.innerHTML = `
+    <div class="case-study-hero">
+      <div style="margin-bottom: var(--space-2); display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap;">
+        <span class="badge badge-accent">${escapeHtml(project.category)}</span>
+        <span class="badge">${escapeHtml(project.role)}</span>
+      </div>
+      <h2 id="modal-title" class="case-study-title">${escapeHtml(project.title)}</h2>
+      <p class="case-study-lead">${escapeHtml(project.summary)}</p>
+      ${(project.tags && project.tags.length) ? `
+        <div class="project-card-tags" style="margin-top: var(--space-4); margin-bottom: 0;">
+          ${project.tags.map(t => `<span class="tech-chip">${escapeHtml(t)}</span>`).join('')}
+        </div>
+      ` : ''}
+    </div>
+
+    <div class="case-study-section">
+      <h3 class="case-study-h3">1. The Problem</h3>
+      <p>${escapeHtml(caseStudy.problem)}</p>
+    </div>
+
+    <div class="case-study-section">
+      <h3 class="case-study-h3">2. Approach &amp; Engineering Solution</h3>
+      <p>${escapeHtml(caseStudy.solution)}</p>
+    </div>
+
+    <div class="case-study-section">
+      <h3 class="case-study-h3">3. Systems Architecture</h3>
+      <div class="case-study-arch-box">
+        <code>${escapeHtml(caseStudy.architecture)}</code>
+      </div>
+    </div>
+
+    <div class="case-study-section">
+      <h3 class="case-study-h3">4. Measurable Results</h3>
+      <ul class="case-study-results-list">
+        ${(caseStudy.results || []).map(r => `<li class="case-study-result-item">${escapeHtml(r)}</li>`).join('')}
+      </ul>
+    </div>
+
+    <div class="modal-footer-bar">
+      <div style="display: flex; gap: var(--space-2); flex-wrap: wrap;">
+        <a href="${escapeHtml(githubUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+          Repository
+        </a>
+        <button type="button" class="btn btn-ghost btn-sm" data-modal-close>Close</button>
+      </div>
+      <div class="modal-nav-group">
+        ${prevProj ? `<button type="button" class="btn btn-secondary btn-sm case-study-nav-btn" data-project="${escapeHtml(prevProj.id)}">← Prev</button>` : ''}
+        ${nextProj ? `<button type="button" class="btn btn-secondary btn-sm case-study-nav-btn" data-project="${escapeHtml(nextProj.id)}">Next →</button>` : ''}
+      </div>
+    </div>
+  `;
+
+  if (window.lucide && typeof window.lucide.createIcons === 'function') {
+    window.lucide.createIcons();
+  }
+}
+
 function setupCaseStudyModal() {
   const modal = document.getElementById('case-study-modal');
   const modalBody = document.getElementById('modal-case-study-body');
   if (!modal || !modalBody) return;
 
   document.addEventListener('click', (e) => {
-    const btn = e.target.closest('.case-study-btn');
-    if (!btn) return;
+    const navBtn = e.target.closest('.case-study-nav-btn');
+    const cardBtn = e.target.closest('.case-study-btn');
+    const trigger = navBtn || cardBtn;
+    if (!trigger) return;
 
     const content = getActiveContent();
-    const projectId = btn.getAttribute('data-project');
-    const project = (content.projects || []).find(p => p.id === projectId);
+    const visibleProjects = (content.projects || []).filter(p => p.visible !== false && p.caseStudy);
+    const projectId = trigger.getAttribute('data-project');
+    const project = visibleProjects.find(p => p.id === projectId);
     if (!project) return;
 
-    const { caseStudy } = project;
-    if (!caseStudy) return;
+    renderCaseStudyContent(modalBody, project, visibleProjects);
 
-    modalBody.innerHTML = `
-      <div class="case-study-hero">
-        <div style="margin-bottom: var(--space-2); display: flex; align-items: center; gap: var(--space-2);">
-          <span class="badge badge-accent">${project.category}</span>
-          <span class="badge badge-neutral">${project.role}</span>
-        </div>
-        <h2 id="modal-title" class="case-study-title">${project.title}</h2>
-        <p class="case-study-lead">${project.summary}</p>
-      </div>
-
-      <div class="case-study-section">
-        <h3 class="case-study-h3">1. The Problem</h3>
-        <p>${caseStudy.problem}</p>
-      </div>
-
-      <div class="case-study-section">
-        <h3 class="case-study-h3">2. Approach & Engineering Solution</h3>
-        <p>${caseStudy.solution}</p>
-      </div>
-
-      <div class="case-study-section">
-        <h3 class="case-study-h3">3. Systems Architecture</h3>
-        <div class="case-study-arch-box">
-          <code>${caseStudy.architecture}</code>
-        </div>
-      </div>
-
-      <div class="case-study-section">
-        <h3 class="case-study-h3">4. Measurable Results</h3>
-        <ul class="case-study-results-list">
-          ${(caseStudy.results || []).map(r => `<li class="case-study-result-item">${r}</li>`).join('')}
-        </ul>
-      </div>
-
-      <div style="display: flex; gap: var(--space-3); padding-top: var(--space-4); border-top: 1px solid var(--border-subtle);">
-        <a href="${project.github}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
-          <i data-lucide="github"></i> View GitHub Repository
-        </a>
-        <button class="btn btn-ghost btn-sm" data-modal-close>Close</button>
-      </div>
-    `;
-
-    if (window.lucide && typeof window.lucide.createIcons === 'function') {
-      window.lucide.createIcons();
+    if (navBtn) {
+      modal.querySelector('.modal-dialog')?.scrollTo({ top: 0, behavior: 'smooth' });
+      modal.querySelector('[data-modal-close]')?.focus();
+    } else {
+      openModal(modal, cardBtn);
     }
-
-    openModal(modal, btn);
   });
-}
-
-/**
- * Render GitHub Activity Calendar Grid
- */
-function renderGithubCalendar() {
-  const calendar = document.getElementById('github-calendar-grid');
-  if (!calendar) return;
-
-  calendar.innerHTML = '';
-  // 26 columns * 7 days
-  for (let i = 0; i < 182; i++) {
-    const day = document.createElement('div');
-    const rand = Math.random();
-    let level = 0;
-    if (rand > 0.85) level = 4;
-    else if (rand > 0.68) level = 3;
-    else if (rand > 0.48) level = 2;
-    else if (rand > 0.22) level = 1;
-
-    day.className = `cal-day level-${level}`;
-    calendar.appendChild(day);
-  }
 }
