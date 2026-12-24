@@ -22,8 +22,18 @@
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-xl);
   padding: var(--space-8);
-  box-shadow: var(--shadow-xl);
+  box-shadow: var(--shadow-md);
   text-align: center;
+}
+
+.logo-tag {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--accent);
+  background-color: var(--accent-subtle);
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--accent-muted);
 }
 
 .login-header {
@@ -98,10 +108,8 @@
   top: 0;
   z-index: 100;
   height: var(--header-height);
-  background-color: var(--surface-glass);
-  backdrop-filter: var(--backdrop-blur);
-  -webkit-backdrop-filter: var(--backdrop-blur);
-  border-bottom: 1px solid var(--border-subtle);
+  background-color: var(--surface);
+  border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -151,16 +159,41 @@
 }
 
 @media (max-width: 900px) {
-  .admin-sidebar {
-    width: 72px;
-    padding: var(--space-4) var(--space-2);
+  .admin-main-wrap {
+    flex-direction: column;
   }
-  .sidebar-item-label {
+  .admin-sidebar {
+    width: 100%;
+    flex-direction: row;
+    overflow-x: auto;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    padding: var(--space-3) var(--space-4);
+  }
+  .sidebar-item {
+    width: auto;
+    white-space: nowrap;
+  }
+  .admin-viewport {
+    padding: var(--space-5) var(--space-4);
+  }
+}
+
+@media (max-width: 640px) {
+  .admin-topbar {
+    padding: 0 var(--space-4);
+  }
+  .topbar-badge {
     display: none;
   }
 }
 
 .sidebar-item {
+  width: 100%;
+  background: transparent;
+  border: none;
+  text-align: left;
+  font-family: inherit;
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -194,24 +227,25 @@
 /* Admin Content Viewport */
 .admin-viewport {
   flex: 1;
+  min-width: 0;
   padding: var(--space-8);
   max-width: 1080px;
   margin: 0 auto;
   width: 100%;
 }
 
-.admin-tab-view {
-  display: none;
-  animation: fadeIn 0.15s ease-out;
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .admin-tab-view.active {
   display: block;
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: translateY(0); }
+.admin-tab-view {
+  display: none;
+  animation: fadeIn var(--duration-fast) var(--ease-out);
 }
 
 .tab-header {
@@ -248,7 +282,7 @@
 
 .toggles-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
   gap: var(--space-4);
 }
 
@@ -360,6 +394,10 @@
   }
 }
 
+.admin-field {
+  display: block;
+}
+
 .admin-label {
   display: block;
   font-size: var(--text-xs);
@@ -416,7 +454,55 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
   margin-bottom: var(--space-4);
+}
+
+.item-row-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.inline-toggle-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.section-header-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  margin-bottom: var(--space-3);
+}
+
+@media (min-width: 768px) {
+  .section-header-row {
+    grid-template-columns: 130px 1fr 1fr auto;
+    align-items: end;
+  }
+}
+
+.section-header-name {
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  color: var(--text);
+  padding-bottom: var(--space-2);
+}
+
+.section-header-switches {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding-bottom: 6px;
 }
 
 .item-row-title {
@@ -453,7 +539,7 @@
   color: var(--text);
   padding: var(--space-3) var(--space-5);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-xl);
+  box-shadow: var(--shadow-md);
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -461,7 +547,7 @@
   z-index: 10000;
   transform: translateY(100px);
   opacity: 0;
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease-out;
+  transition: transform var(--transition-base), opacity var(--transition-base);
 }
 
 .admin-toast.show {

@@ -1,5 +1,5 @@
 /**
- * Base CSS: Reset, Typography, Accessibility, Layout Utilities, and Motion
+ * Base CSS: Reset, Typography, Accessibility, Layout Containers, and Reduced Motion
  */
 
 *,
@@ -48,7 +48,6 @@ body {
   text-decoration: none;
   transform: translateY(-200%);
   transition: transform var(--transition-fast);
-  box-shadow: var(--shadow-md);
 }
 
 .skip-link:focus,
@@ -79,32 +78,32 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 h1 {
-  font-size: var(--text-4xl);
+  font-size: var(--text-3xl);
 }
 
 @media (min-width: 768px) {
   h1 {
-    font-size: var(--text-5xl);
+    font-size: var(--text-4xl);
   }
 }
 
 h2 {
-  font-size: var(--text-2xl);
+  font-size: var(--text-xl);
   letter-spacing: -0.015em;
 }
 
 @media (min-width: 768px) {
   h2 {
-    font-size: var(--text-3xl);
+    font-size: var(--text-2xl);
   }
 }
 
 h3 {
-  font-size: var(--text-xl);
+  font-size: var(--text-lg);
 }
 
 h4 {
-  font-size: var(--text-lg);
+  font-size: var(--text-base);
 }
 
 p {
@@ -124,39 +123,45 @@ a {
   transition: color var(--transition-fast);
 }
 
-a:hover {
-  color: var(--accent);
+a:active {
+  opacity: 0.85;
+}
+
+@media (hover: hover) {
+  a:hover {
+    color: var(--accent);
+  }
 }
 
 code, kbd, pre, samp {
   font-family: var(--font-mono);
-  font-size: 0.9em;
+  font-size: 0.875em;
 }
 
 code {
   padding: 0.15em 0.4em;
   background-color: var(--surface-raised);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border);
   border-radius: var(--radius-xs);
-  color: var(--accent);
+  color: var(--text);
 }
 
-img, svg, video {
+img, svg {
   display: block;
   max-width: 100%;
   height: auto;
 }
 
 /* ==========================================================================
-   LAYOUT CONTAINERS & GRIDS
+   LAYOUT CONTAINERS & SECTION RHYTHM
    ========================================================================== */
 .container {
   width: 100%;
   max-width: var(--container-max);
   margin-left: auto;
   margin-right: auto;
-  padding-left: var(--space-6);
-  padding-right: var(--space-6);
+  padding-left: var(--space-5);
+  padding-right: var(--space-5);
 }
 
 @media (min-width: 768px) {
@@ -167,15 +172,20 @@ img, svg, video {
 }
 
 .section {
-  padding-top: var(--space-16);
-  padding-bottom: var(--space-16);
-  position: relative;
+  padding-top: var(--space-12);
+  padding-bottom: var(--space-12);
+  border-top: 1px solid var(--border-subtle);
+  scroll-margin-top: calc(var(--header-height) + var(--space-4));
+}
+
+section[id] {
+  scroll-margin-top: calc(var(--header-height) + var(--space-4));
 }
 
 @media (min-width: 768px) {
   .section {
-    padding-top: var(--space-20);
-    padding-bottom: var(--space-20);
+    padding-top: var(--space-16);
+    padding-bottom: var(--space-16);
   }
 }
 
@@ -193,5 +203,25 @@ img, svg, video {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+
+  .reveal-ready .section,
+  .reveal-ready .project-card,
+  .hero-status-pill,
+  .hero-title,
+  .hero-role,
+  .hero-value-prop,
+  .hero-actions,
+  .hero-socials {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
   }
 }

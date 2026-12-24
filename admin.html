@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin Dashboard | Portfolio Content &amp; Feature Manager</title>
+  <title>Admin Control Center | Portfolio Manager</title>
 
   <!-- Typography & CSS -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,14 +17,22 @@
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="admin.css">
 
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a0a0b'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='sans-serif' font-size='16' font-weight='700' fill='%233b82f6'%3E%26lt;/%26gt;%3C/text%3E%3C/svg%3E">
 
-  <!-- Vercel Web Analytics -->
+  <!-- Pinned Icons -->
+  <script src="https://unpkg.com/lucide@1.96.0/dist/umd/lucide.min.js" defer></script>
+
+  <!-- Vercel Web Analytics (skipped on localhost to avoid local 404) -->
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    if (location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+      const s = document.createElement('script');
+      s.defer = true;
+      s.src = '/_vercel/insights/script.js';
+      document.head.appendChild(s);
+    }
   </script>
-  <script defer src="/_vercel/insights/script.js"></script>
 </head>
 
 <body>
@@ -34,10 +42,11 @@
     <div class="login-box">
       <div class="login-header">
         <i data-lucide="shield-check" style="color: var(--accent); width: 28px; height: 28px;"></i>
-        <span>Portfolio Admin Access</span>
+        <span>Portfolio Control Center</span>
       </div>
-      <p class="login-prompt">Authenticate to manage portfolio content, features, and visibility switches.</p>
+      <p class="login-prompt">Authenticate to manage all portfolio content, section titles, tiles, and visibility switches.</p>
       <form id="login-form">
+        <label for="passcode-input" class="admin-label" style="text-align: left;">Admin Passcode</label>
         <input type="password" id="passcode-input" placeholder="Enter System Passcode" autocomplete="current-password" required autofocus>
         <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: var(--space-4);">
           <span>Authenticate</span>
@@ -56,7 +65,7 @@
     <header class="admin-topbar">
       <div class="topbar-left">
         <a href="index.html" class="site-logo" title="Back to Portfolio Site">
-          <span>Alex Carter</span>
+          <span>Portfolio</span>
           <span class="logo-tag">Admin</span>
         </a>
         <span class="topbar-badge">
@@ -70,11 +79,11 @@
           <i data-lucide="external-link"></i>
           <span>Preview Site</span>
         </a>
-        <button id="btn-save-all" class="btn btn-primary btn-sm">
+        <button id="btn-save-all" class="btn btn-primary btn-sm" type="button">
           <i data-lucide="save"></i>
-          <span>Save Changes</span>
+          <span>Save All</span>
         </button>
-        <button id="btn-logout" class="btn btn-ghost btn-sm" title="Log out of Admin Dashboard">
+        <button id="btn-logout" class="btn btn-ghost btn-sm" type="button" title="Log out of Admin Dashboard">
           <i data-lucide="log-out"></i>
         </button>
       </div>
@@ -83,148 +92,137 @@
     <div class="admin-main-wrap">
 
       <!-- Sidebar Navigation -->
-      <aside class="admin-sidebar">
-        <div class="sidebar-item active" data-tab="toggles">
-          <i data-lucide="toggle-left"></i>
-          <span class="sidebar-item-label">Toggles &amp; Visibility</span>
-        </div>
-        <div class="sidebar-item" data-tab="hero">
+      <aside class="admin-sidebar" role="tablist" aria-label="Admin Sections">
+        <button type="button" class="sidebar-item active" data-tab="toggles" role="tab" aria-selected="true">
+          <i data-lucide="sliders"></i>
+          <span class="sidebar-item-label">Visibility &amp; Headers</span>
+        </button>
+        <button type="button" class="sidebar-item" data-tab="hero" role="tab" aria-selected="false">
           <i data-lucide="user"></i>
           <span class="sidebar-item-label">Profile &amp; Hero</span>
-        </div>
-        <div class="sidebar-item" data-tab="about">
+        </button>
+        <button type="button" class="sidebar-item" data-tab="about" role="tab" aria-selected="false">
           <i data-lucide="info"></i>
-          <span class="sidebar-item-label">About &amp; Key Stats</span>
-        </div>
-        <div class="sidebar-item" data-tab="experience">
+          <span class="sidebar-item-label">About</span>
+        </button>
+        <button type="button" class="sidebar-item" data-tab="experience" role="tab" aria-selected="false">
           <i data-lucide="briefcase"></i>
           <span class="sidebar-item-label">Work Experience</span>
-        </div>
-        <div class="sidebar-item" data-tab="projects">
+        </button>
+        <button type="button" class="sidebar-item" data-tab="projects" role="tab" aria-selected="false">
           <i data-lucide="folder"></i>
           <span class="sidebar-item-label">Projects &amp; Case Studies</span>
-        </div>
-        <div class="sidebar-item" data-tab="skills">
+        </button>
+        <button type="button" class="sidebar-item" data-tab="skills" role="tab" aria-selected="false">
           <i data-lucide="cpu"></i>
           <span class="sidebar-item-label">Skills Matrix</span>
-        </div>
-        <div class="sidebar-item" data-tab="writing">
-          <i data-lucide="book-open"></i>
-          <span class="sidebar-item-label">Writing &amp; Open Source</span>
-        </div>
-        <div class="sidebar-item" data-tab="contact">
+        </button>
+        <button type="button" class="sidebar-item" data-tab="contact" role="tab" aria-selected="false">
           <i data-lucide="mail"></i>
-          <span class="sidebar-item-label">Contact Settings</span>
-        </div>
-        <div class="sidebar-item" data-tab="publish">
+          <span class="sidebar-item-label">Contact &amp; Footer</span>
+        </button>
+        <button type="button" class="sidebar-item" data-tab="publish" role="tab" aria-selected="false">
           <i data-lucide="download-cloud"></i>
-          <span class="sidebar-item-label">Deploy &amp; Backup</span>
-        </div>
+          <span class="sidebar-item-label">SEO, Security &amp; Backup</span>
+        </button>
       </aside>
 
       <!-- Dashboard Viewport -->
       <main class="admin-viewport">
 
-        <!-- ===================================================================
-             TAB 1: TOGGLES & VISIBILITY
-             =================================================================== -->
+        <!-- TAB 1: VISIBILITY & HEADERS -->
         <section class="admin-tab-view active" id="view-toggles">
           <div class="tab-header">
-            <h2 class="tab-title">Feature &amp; Section Visibility Controls</h2>
-            <p class="tab-desc">Toggle entire sections, global interactive features, or individual Lab sandboxes on or off without touching code.</p>
+            <h2 class="tab-title">Visibility, Section Titles &amp; UI Controls</h2>
+            <p class="tab-desc">Show or hide entire sections, individual section labels/titles, or UI elements without touching code.</p>
           </div>
 
-          <!-- Master Section Toggles -->
           <div class="toggles-group">
-            <h3 class="toggles-group-title">01 // Master Section Toggles</h3>
-            <div class="toggles-grid" id="sections-toggles-grid">
-              <!-- Dynamically populated -->
-            </div>
+            <h3 class="toggles-group-title">01 // Master Section Visibility</h3>
+            <div class="toggles-grid" id="sections-toggles-grid"></div>
           </div>
 
-          <!-- Feature-Wise Toggles -->
           <div class="toggles-group">
-            <h3 class="toggles-group-title">02 // Core Feature Toggles</h3>
-            <div class="toggles-grid" id="features-toggles-grid">
-              <!-- Dynamically populated -->
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-4); gap: var(--space-3); flex-wrap: wrap;">
+              <h3 class="toggles-group-title" style="margin-bottom: 0;">02 // Section Labels &amp; Titles</h3>
+              <button type="button" id="btn-save-section-headers" class="btn btn-primary btn-sm">
+                <i data-lucide="check"></i> Save Section Headers
+              </button>
             </div>
+            <div id="section-headers-grid"></div>
           </div>
 
-          <!-- Lab Sandboxes Toggles -->
           <div class="toggles-group">
-            <h3 class="toggles-group-title">03 // Developer Lab Sandbox Toggles</h3>
-            <div class="toggles-grid" id="lab-toggles-grid">
-              <!-- Dynamically populated -->
-            </div>
+            <h3 class="toggles-group-title">03 // UI Element &amp; Feature Toggles</h3>
+            <div class="toggles-grid" id="features-toggles-grid"></div>
           </div>
         </section>
 
-        <!-- ===================================================================
-             TAB 2: PROFILE & HERO
-             =================================================================== -->
+        <!-- TAB 2: PROFILE & HERO -->
         <section class="admin-tab-view" id="view-hero">
           <div class="tab-header">
-            <h2 class="tab-title">Profile &amp; Hero Parameters</h2>
-            <p class="tab-desc">Update your name, title, value proposition, summary, and primary contact links.</p>
+            <h2 class="tab-title">Profile &amp; Hero</h2>
+            <p class="tab-desc">Configure your name, role, value statement, button labels, and primary social links.</p>
           </div>
 
           <form id="form-hero" class="admin-card">
             <div class="admin-form-grid">
               <div class="form-2col">
                 <div>
-                  <label class="admin-label">Full Name</label>
+                  <label for="hero-name" class="admin-label">Full Name</label>
                   <input type="text" id="hero-name" class="admin-input" required>
                 </div>
                 <div>
-                  <label class="admin-label">Professional Role Tag</label>
-                  <input type="text" id="hero-role-tag" class="admin-input" placeholder="Staff / Lead Systems Architect" required>
+                  <label for="hero-role-tag" class="admin-label">Role / Headline</label>
+                  <input type="text" id="hero-role-tag" class="admin-input" required>
                 </div>
               </div>
 
               <div>
-                <label class="admin-label">Professional Headline / Title</label>
-                <input type="text" id="hero-title" class="admin-input" required>
-              </div>
-
-              <div>
-                <label class="admin-label">One-Line Value Proposition</label>
-                <input type="text" id="hero-value-prop" class="admin-input" placeholder="I design and ship scalable ERP, backend, and cloud infrastructure." required>
-              </div>
-
-              <div>
-                <label class="admin-label">Hero Bio Summary</label>
-                <textarea id="hero-summary" class="admin-textarea" rows="3" required></textarea>
+                <label for="hero-value-prop" class="admin-label">One-Line Value Statement</label>
+                <input type="text" id="hero-value-prop" class="admin-input" required>
               </div>
 
               <div class="form-2col">
                 <div>
-                  <label class="admin-label">Availability Status</label>
-                  <input type="text" id="hero-availability" class="admin-input" placeholder="Available for Staff / Lead Architecture Roles">
+                  <label for="hero-projects-cta" class="admin-label">Primary Button Text (Projects)</label>
+                  <input type="text" id="hero-projects-cta" class="admin-input" required>
                 </div>
                 <div>
-                  <label class="admin-label">Location</label>
-                  <input type="text" id="hero-location" class="admin-input" placeholder="San Francisco, CA / Remote">
+                  <label for="hero-resume-cta" class="admin-label">Secondary Button Text (Resume)</label>
+                  <input type="text" id="hero-resume-cta" class="admin-input" required>
                 </div>
               </div>
 
               <div class="form-2col">
                 <div>
-                  <label class="admin-label">Direct Email</label>
+                  <label for="hero-availability" class="admin-label">Availability Status</label>
+                  <input type="text" id="hero-availability" class="admin-input">
+                </div>
+                <div>
+                  <label for="hero-location" class="admin-label">Location</label>
+                  <input type="text" id="hero-location" class="admin-input">
+                </div>
+              </div>
+
+              <div class="form-2col">
+                <div>
+                  <label for="hero-email" class="admin-label">Direct Email</label>
                   <input type="email" id="hero-email" class="admin-input" required>
                 </div>
                 <div>
-                  <label class="admin-label">Resume PDF Path</label>
+                  <label for="hero-resume-url" class="admin-label">Resume PDF Path</label>
                   <input type="text" id="hero-resume-url" class="admin-input" value="assets/resume.pdf">
                 </div>
               </div>
 
               <div class="form-2col">
                 <div>
-                  <label class="admin-label">GitHub URL</label>
+                  <label for="hero-github" class="admin-label">GitHub URL</label>
                   <input type="url" id="hero-github" class="admin-input">
                 </div>
                 <div>
-                  <label class="admin-label">LinkedIn URL</label>
+                  <label for="hero-linkedin" class="admin-label">LinkedIn URL</label>
                   <input type="url" id="hero-linkedin" class="admin-input">
                 </div>
               </div>
@@ -238,53 +236,42 @@
           </form>
         </section>
 
-        <!-- ===================================================================
-             TAB 3: ABOUT & KEY STATS
-             =================================================================== -->
+        <!-- TAB 3: ABOUT -->
         <section class="admin-tab-view" id="view-about">
           <div class="tab-header">
-            <h2 class="tab-title">About &amp; Key Performance Stats</h2>
-            <p class="tab-desc">Edit your systems philosophy narrative and the 4 high-impact metric cards.</p>
+            <h2 class="tab-title">About</h2>
+            <p class="tab-desc">Edit your background biography paragraphs.</p>
           </div>
 
           <form id="form-about" class="admin-card">
             <div class="admin-form-grid">
               <div>
-                <label class="admin-label">About Biography Paragraphs (Separate paragraphs with double line breaks)</label>
-                <textarea id="about-paragraphs" class="admin-textarea" rows="6" required></textarea>
-              </div>
-
-              <h3 style="font-size: var(--text-base); font-weight: var(--font-semibold); margin-top: var(--space-4);">Key Performance Stats</h3>
-              <div id="stats-editor-grid" style="display: flex; flex-direction: column; gap: var(--space-4);">
-                <!-- Populated dynamically -->
+                <label for="about-paragraphs" class="admin-label">Biography Paragraphs (Separate paragraphs with double line breaks)</label>
+                <textarea id="about-paragraphs" class="admin-textarea" rows="7" required></textarea>
               </div>
 
               <div style="margin-top: var(--space-4);">
                 <button type="submit" class="btn btn-primary btn-sm">
-                  <i data-lucide="check"></i> Save About &amp; Stats
+                  <i data-lucide="check"></i> Save About
                 </button>
               </div>
             </div>
           </form>
         </section>
 
-        <!-- ===================================================================
-             TAB 4: EXPERIENCE TIMELINE
-             =================================================================== -->
+        <!-- TAB 4: EXPERIENCE -->
         <section class="admin-tab-view" id="view-experience">
-          <div class="tab-header" style="display: flex; align-items: center; justify-content: space-between;">
+          <div class="tab-header" style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap;">
             <div>
-              <h2 class="tab-title">Work Experience Timeline</h2>
-              <p class="tab-desc">Manage your professional career milestones, impact metrics, and technologies.</p>
+              <h2 class="tab-title">Work Experience</h2>
+              <p class="tab-desc">Add, edit, or hide individual experience cards without deleting them.</p>
             </div>
             <button type="button" id="btn-add-experience" class="btn btn-secondary btn-sm">
               <i data-lucide="plus"></i> Add Position
             </button>
           </div>
 
-          <div id="experience-items-container">
-            <!-- Dynamically populated -->
-          </div>
+          <div id="experience-items-container"></div>
 
           <div style="margin-top: var(--space-6);">
             <button type="button" id="btn-save-experience" class="btn btn-primary btn-sm">
@@ -293,23 +280,19 @@
           </div>
         </section>
 
-        <!-- ===================================================================
-             TAB 5: FEATURED PROJECTS & CASE STUDIES
-             =================================================================== -->
+        <!-- TAB 5: PROJECTS -->
         <section class="admin-tab-view" id="view-projects">
-          <div class="tab-header" style="display: flex; align-items: center; justify-content: space-between;">
+          <div class="tab-header" style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap;">
             <div>
-              <h2 class="tab-title">Featured Projects &amp; Case Studies</h2>
-              <p class="tab-desc">Configure project showcase cards and the deep-dive systems architecture modals.</p>
+              <h2 class="tab-title">Projects &amp; Case Studies</h2>
+              <p class="tab-desc">Add, edit, or hide individual project tiles and their Case Study modal details.</p>
             </div>
             <button type="button" id="btn-add-project" class="btn btn-secondary btn-sm">
               <i data-lucide="plus"></i> Add Project
             </button>
           </div>
 
-          <div id="projects-items-container">
-            <!-- Dynamically populated -->
-          </div>
+          <div id="projects-items-container"></div>
 
           <div style="margin-top: var(--space-6);">
             <button type="button" id="btn-save-projects" class="btn btn-primary btn-sm">
@@ -318,23 +301,19 @@
           </div>
         </section>
 
-        <!-- ===================================================================
-             TAB 6: SKILLS MATRIX
-             =================================================================== -->
+        <!-- TAB 6: SKILLS -->
         <section class="admin-tab-view" id="view-skills">
-          <div class="tab-header" style="display: flex; align-items: center; justify-content: space-between;">
+          <div class="tab-header" style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap;">
             <div>
-              <h2 class="tab-title">Technical Skills Matrix</h2>
-              <p class="tab-desc">Organize core competencies by category. Comma-separated entries format as clean chips.</p>
+              <h2 class="tab-title">Technical Skills</h2>
+              <p class="tab-desc">Organize or hide skill category tiles using comma-separated tech chips.</p>
             </div>
             <button type="button" id="btn-add-skill-category" class="btn btn-secondary btn-sm">
               <i data-lucide="plus"></i> Add Category
             </button>
           </div>
 
-          <div id="skills-items-container">
-            <!-- Dynamically populated -->
-          </div>
+          <div id="skills-items-container"></div>
 
           <div style="margin-top: var(--space-6);">
             <button type="button" id="btn-save-skills" class="btn btn-primary btn-sm">
@@ -343,131 +322,115 @@
           </div>
         </section>
 
-        <!-- ===================================================================
-             TAB 7: WRITING & OPEN SOURCE
-             =================================================================== -->
-        <section class="admin-tab-view" id="view-writing">
-          <div class="tab-header">
-            <h2 class="tab-title">Technical Publications &amp; Open Source</h2>
-            <p class="tab-desc">Manage articles, open-source repositories, and GitHub performance metrics.</p>
-          </div>
-
-          <!-- Articles -->
-          <div class="admin-card">
-            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-4);">
-              <h3 style="font-size: var(--text-base); font-weight: var(--font-semibold);">Technical Publications</h3>
-              <button type="button" id="btn-add-article" class="btn btn-secondary btn-sm">
-                <i data-lucide="plus"></i> Add Article
-              </button>
-            </div>
-            <div id="articles-items-container"></div>
-          </div>
-
-          <!-- Open Source Repos -->
-          <div class="admin-card">
-            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-4);">
-              <h3 style="font-size: var(--text-base); font-weight: var(--font-semibold);">Open Source Repositories</h3>
-              <button type="button" id="btn-add-repo" class="btn btn-secondary btn-sm">
-                <i data-lucide="plus"></i> Add Repository
-              </button>
-            </div>
-            <div id="repos-items-container"></div>
-          </div>
-
-          <!-- GitHub Performance Stats -->
-          <div class="admin-card">
-            <h3 style="font-size: var(--text-base); font-weight: var(--font-semibold); margin-bottom: var(--space-4);">GitHub Metrics Summary</h3>
-            <div class="form-2col" style="grid-template-columns: repeat(3, 1fr);">
-              <div>
-                <label class="admin-label">Stars Earned</label>
-                <input type="number" id="os-stars-input" class="admin-input">
-              </div>
-              <div>
-                <label class="admin-label">Contributions Count</label>
-                <input type="text" id="os-contribs-input" class="admin-input">
-              </div>
-              <div>
-                <label class="admin-label">Public Repos Count</label>
-                <input type="number" id="os-repos-input" class="admin-input">
-              </div>
-            </div>
-          </div>
-
-          <div style="margin-top: var(--space-6);">
-            <button type="button" id="btn-save-writing" class="btn btn-primary btn-sm">
-              <i data-lucide="check"></i> Save Writing &amp; Open Source
-            </button>
-          </div>
-        </section>
-
-        <!-- ===================================================================
-             TAB 8: CONTACT SETTINGS
-             =================================================================== -->
+        <!-- TAB 7: CONTACT & FOOTER -->
         <section class="admin-tab-view" id="view-contact">
           <div class="tab-header">
-            <h2 class="tab-title">Contact Information &amp; Preferences</h2>
-            <p class="tab-desc">Configure the details shown in the contact information card beside the form.</p>
+            <h2 class="tab-title">Contact &amp; Footer</h2>
+            <p class="tab-desc">Configure the direct mailto CTA, location, and footer copyright line.</p>
           </div>
 
           <form id="form-contact" class="admin-card">
             <div class="admin-form-grid">
-              <div>
-                <label class="admin-label">Card Heading</label>
-                <input type="text" id="contact-heading" class="admin-input" required>
+              <div class="form-2col">
+                <div>
+                  <label for="contact-heading" class="admin-label">Contact Section Title</label>
+                  <input type="text" id="contact-heading" class="admin-input" required>
+                </div>
+                <div>
+                  <label for="contact-cta-text" class="admin-label">Email Button Label</label>
+                  <input type="text" id="contact-cta-text" class="admin-input" required>
+                </div>
               </div>
 
               <div>
-                <label class="admin-label">Invitation Description</label>
+                <label for="contact-desc" class="admin-label">Contact Description</label>
                 <textarea id="contact-desc" class="admin-textarea" rows="3" required></textarea>
               </div>
 
               <div class="form-2col">
                 <div>
-                  <label class="admin-label">Direct Contact Email</label>
+                  <label for="contact-email-input" class="admin-label">Direct Contact Email (mailto:)</label>
                   <input type="email" id="contact-email-input" class="admin-input" required>
                 </div>
                 <div>
-                  <label class="admin-label">Location / Timezone</label>
+                  <label for="contact-loc-input" class="admin-label">Location</label>
                   <input type="text" id="contact-loc-input" class="admin-input" required>
                 </div>
               </div>
 
-              <div class="form-2col">
-                <div>
-                  <label class="admin-label">Typical Response Time</label>
-                  <input type="text" id="contact-resp-input" class="admin-input" required>
-                </div>
-                <div>
-                  <label class="admin-label">Preferred Channels</label>
-                  <input type="text" id="contact-pref-input" class="admin-input" required>
-                </div>
+              <div>
+                <label for="footer-copyright-input" class="admin-label">Footer Copyright Text</label>
+                <input type="text" id="footer-copyright-input" class="admin-input" required>
               </div>
 
               <div style="margin-top: var(--space-4);">
                 <button type="submit" class="btn btn-primary btn-sm">
-                  <i data-lucide="check"></i> Save Contact Settings
+                  <i data-lucide="check"></i> Save Contact &amp; Footer
                 </button>
               </div>
             </div>
           </form>
         </section>
 
-        <!-- ===================================================================
-             TAB 9: DEPLOY & BACKUP
-             =================================================================== -->
+        <!-- TAB 8: SEO, SECURITY & BACKUP -->
         <section class="admin-tab-view" id="view-publish">
           <div class="tab-header">
-            <h2 class="tab-title">Backup, Restore &amp; Permanent Deployment</h2>
-            <p class="tab-desc">Export updated JavaScript code or JSON configurations for zero-code deployments.</p>
+            <h2 class="tab-title">SEO, Security &amp; Deployment</h2>
+            <p class="tab-desc">Manage page metadata, update your admin passcode, and export clean code or JSON backups.</p>
           </div>
+
+          <form id="form-seo" class="admin-card">
+            <h3 style="font-size: var(--text-base); font-weight: var(--font-semibold); margin-bottom: var(--space-4);">
+              SEO &amp; Page Metadata
+            </h3>
+            <div class="admin-form-grid">
+              <div>
+                <label for="seo-title" class="admin-label">Browser Document Title</label>
+                <input type="text" id="seo-title" class="admin-input" required>
+              </div>
+              <div>
+                <label for="seo-desc" class="admin-label">Meta Description</label>
+                <textarea id="seo-desc" class="admin-textarea" rows="2" required></textarea>
+              </div>
+              <div>
+                <label for="seo-canonical" class="admin-label">Canonical Domain URL</label>
+                <input type="url" id="seo-canonical" class="admin-input" required>
+              </div>
+              <div>
+                <button type="submit" class="btn btn-primary btn-sm">
+                  <i data-lucide="check"></i> Save SEO Metadata
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <form id="form-passcode" class="admin-card">
+            <h3 style="font-size: var(--text-base); font-weight: var(--font-semibold); margin-bottom: var(--space-2);">
+              Admin Passcode (Local Browser)
+            </h3>
+            <p style="font-size: var(--text-sm); color: var(--text-muted); margin-bottom: var(--space-4);">
+              Change the passcode stored in this browser's <code>localStorage</code>.
+            </p>
+            <div class="form-2col" style="align-items: end;">
+              <div>
+                <label for="new-passcode-input" class="admin-label">New Passcode</label>
+                <input type="password" id="new-passcode-input" class="admin-input" minlength="4" autocomplete="new-password" placeholder="Minimum 4 characters" required>
+              </div>
+              <div>
+                <button type="submit" class="btn btn-secondary btn-sm">
+                  <i data-lucide="key"></i> Update Passcode
+                </button>
+              </div>
+            </div>
+          </form>
 
           <div class="admin-card">
             <h3 style="font-size: var(--text-base); font-weight: var(--font-semibold); margin-bottom: var(--space-2);">
               <i data-lucide="file-code" style="color: var(--accent);"></i>
-              Download Clean content.js (Production Deployment)
+              Download Clean content.js
             </h3>
             <p style="font-size: var(--text-sm); color: var(--text-muted); margin-bottom: var(--space-4);">
-              Generates an updated, formatted <code>data/content.js</code> file containing your current configurations. Download this file and drop it into <code>data/content.js</code> to permanently deploy your edits to GitHub Pages, Vercel, or Netlify.
+              Generates an updated <code>data/content.js</code> file with all your content, section headers, and visibility flags. Replace <code>data/content.js</code> to commit permanently.
             </p>
             <button type="button" id="btn-download-content-js" class="btn btn-primary btn-sm">
               <i data-lucide="download"></i> Download updated content.js
@@ -480,7 +443,7 @@
               JSON Configuration Backup &amp; Restore
             </h3>
             <p style="font-size: var(--text-sm); color: var(--text-muted); margin-bottom: var(--space-4);">
-              Save a full snapshot of your customized portfolio state, or import a previously exported configuration.
+              Export a JSON snapshot of your customized portfolio state, or import a saved backup.
             </p>
             <div style="display: flex; gap: var(--space-3); flex-wrap: wrap;">
               <button type="button" id="btn-export-json" class="btn btn-secondary btn-sm">
@@ -494,14 +457,14 @@
           </div>
 
           <div class="admin-card" style="border-color: rgba(239, 68, 68, 0.3);">
-            <h3 style="font-size: var(--text-base); font-weight: var(--font-semibold); color: var(--danger, #ef4444); margin-bottom: var(--space-2);">
+            <h3 style="font-size: var(--text-base); font-weight: var(--font-semibold); color: var(--danger); margin-bottom: var(--space-2);">
               <i data-lucide="alert-triangle"></i>
               Reset to Factory Defaults
             </h3>
             <p style="font-size: var(--text-sm); color: var(--text-muted); margin-bottom: var(--space-4);">
-              Erase all local browser modifications and restore original default content and feature flags.
+              Erase local browser modifications and restore defaults from <code>data/content.js</code>.
             </p>
-            <button type="button" id="btn-factory-reset" class="btn btn-secondary btn-sm" style="color: var(--danger, #ef4444); border-color: rgba(239, 68, 68, 0.4);">
+            <button type="button" id="btn-factory-reset" class="btn btn-secondary btn-sm" style="color: var(--danger); border-color: rgba(239, 68, 68, 0.4);">
               <i data-lucide="rotate-ccw"></i> Reset All Data &amp; Flags
             </button>
           </div>
@@ -511,13 +474,11 @@
     </div>
   </div>
 
-  <!-- Toast Notification Container -->
   <div id="admin-toast" class="admin-toast success">
     <i data-lucide="check-circle" style="color: var(--success); width: 18px; height: 18px;"></i>
     <span id="toast-message">Settings saved successfully.</span>
   </div>
 
-  <!-- Admin Controller Module -->
   <script type="module" src="admin.js"></script>
 </body>
 

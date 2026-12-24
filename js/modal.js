@@ -5,42 +5,64 @@
 
 let activeModal = null;
 let previousActiveElement = null;
+let transitionHook = null;
+
+export function setModalTransitionHook(fn) {
+  transitionHook = typeof fn === 'function' ? fn : null;
+}
 
 export function openModal(modalElement, triggerElement = null) {
   if (!modalElement) return;
 
-  previousActiveElement = triggerElement || document.activeElement;
-  activeModal = modalElement;
+  const performOpen = () => {
+    previousActiveElement = triggerElement || document.activeElement;
+    activeModal = modalElement;
 
-  modalElement.classList.add('open');
-  modalElement.setAttribute('aria-hidden', 'false');
-  document.body.style.overflow = 'hidden';
+    modalElement.classList.add('open');
+    modalElement.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
 
-  // Find first focusable element inside modal
-  const focusable = modalElement.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
-  if (focusable.length) {
-    focusable[0].focus();
+    const focusable = modalElement.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+    if (focusable.length) {
+      requestAnimationFrame(() => focusable[0].focus());
+    }
+
+    document.addEventListener('keydown', handleModalKeyDown);
+  };
+
+  if (transitionHook) {
+    transitionHook('open', modalElement, triggerElement, performOpen);
+  } else {
+    performOpen();
   }
-
-  document.addEventListener('keydown', handleModalKeyDown);
 }
 
 export function closeModal() {
   if (!activeModal) return;
 
-  activeModal.classList.remove('open');
-  activeModal.setAttribute('aria-hidden', 'true');
-  document.body.style.overflow = '';
+  const modalElement = activeModal;
+  const restoreTarget = previousActiveElement;
 
-  document.removeEventListener('keydown', handleModalKeyDown);
+  const performClose = () => {
+    modalElement.classList.remove('open');
+    modalElement.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
 
-  // Return focus to trigger element for accessibility
-  if (previousActiveElement && typeof previousActiveElement.focus === 'function') {
-    previousActiveElement.focus();
+    document.removeEventListener('keydown', handleModalKeyDown);
+
+    if (restoreTarget && typeof restoreTarget.focus === 'function') {
+      restoreTarget.focus();
+    }
+
+    activeModal = null;
+    previousActiveElement = null;
+  };
+
+  if (transitionHook) {
+    transitionHook('close', modalElement, restoreTarget, performClose);
+  } else {
+    performClose();
   }
-
-  activeModal = null;
-  previousActiveElement = null;
 }
 
 function handleModalKeyDown(e) {
@@ -51,7 +73,6 @@ function handleModalKeyDown(e) {
     return;
   }
 
-  // Focus trap
   if (e.key === 'Tab') {
     const focusable = activeModal.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
     if (!focusable.length) return;
@@ -69,16 +90,11 @@ function handleModalKeyDown(e) {
   }
 }
 
-/**
- * Initialize global modal close listeners
- */
 export function initModalListeners() {
   document.addEventListener('click', (e) => {
-    // Backdrop click
     if (e.target.classList.contains('modal-backdrop')) {
       closeModal();
     }
-    // Close button click
     if (e.target.closest('[data-modal-close]')) {
       closeModal();
     }
