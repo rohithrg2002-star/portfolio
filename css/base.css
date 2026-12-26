@@ -29,13 +29,25 @@ body {
   line-height: var(--leading-relaxed);
   background-color: var(--bg);
   color: var(--text);
-  overflow-x: hidden;
+  overflow-x: clip;
   transition: background-color var(--transition-fast), color var(--transition-fast);
 }
 
 /* ==========================================================================
    ACCESSIBILITY: FOCUS & SKIP LINK
    ========================================================================== */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
 .skip-link {
   position: absolute;
   top: var(--space-4);
@@ -64,7 +76,7 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--link);
   outline-offset: 2px;
 }
 
@@ -155,7 +167,7 @@ a:active {
 }
 
 a:focus-visible {
-  color: var(--accent);
+  color: var(--link);
 }
 
 .footer-link:focus-visible::after,
@@ -165,9 +177,20 @@ a:focus-visible {
   transform: scaleX(1);
 }
 
+[data-theme="light"] .footer-link,
+[data-theme="light"] .contact-email-line a,
+[data-theme="light"] .about-bio a,
+[data-theme="light"] .case-study-section a,
+[data-theme="light"] .hero-social-link {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+}
+
 @media (hover: hover) {
   a:hover {
-    color: var(--accent);
+    color: var(--link);
   }
 
   .footer-link:hover::after,
@@ -278,11 +301,14 @@ section[id] {
   .reveal-ready .project-card .project-card-body,
   .reveal-ready .project-card .project-thumb-img,
   .hero-status-pill,
-  .hero-title,
+  .hero-greeting,
+  .hero-headline,
+  .hero-name-lockup,
   .hero-role,
   .hero-value-prop,
   .hero-actions,
-  .hero-socials {
+  .hero-socials,
+  .hero-media {
     opacity: 1 !important;
     transform: none !important;
     animation: none !important;

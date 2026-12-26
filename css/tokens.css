@@ -1,5 +1,5 @@
 /**
- * Design Tokens: Graphite and Emerald
+ * Design Tokens: Warm Editorial (Light) & Graphite and Emerald (Dark)
  * All theme colours, typography, spacing, radii, shadows, and motion timings.
  */
 
@@ -7,6 +7,8 @@
   /* Typography */
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
   --font-mono: 'IBM Plex Mono', SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-display: 'Oswald', 'Arial Narrow', Impact, sans-serif;
 
   --text-xs: 0.75rem;      /* 12px */
   --text-sm: 0.875rem;     /* 14px */
@@ -68,11 +70,18 @@
 
   /* Layout Widths */
   --container-max: 1280px;
-  --header-max-width: 960px;
   --header-top-offset: 12px;
-  --header-height: 58px;
-  --header-height-scrolled: 50px;
-  --header-clearance: calc(var(--header-top-offset) + env(safe-area-inset-top, 0px) + var(--header-height) + var(--space-4));
+  --header-height: 60px;
+  --header-height-scrolled: 56px;
+  --header-height-mobile: 54px;
+  --header-height-mobile-scrolled: 50px;
+  --header-clearance: calc(var(--header-top-offset) + env(safe-area-inset-top, 0px) + var(--header-height-mobile) + var(--space-4));
+}
+
+@media (min-width: 900px) {
+  :root {
+    --header-clearance: calc(var(--header-top-offset) + env(safe-area-inset-top, 0px) + var(--header-height) + var(--space-4));
+  }
 }
 
 /* ==========================================================================
@@ -104,6 +113,18 @@
   --accent-glow: rgba(52, 211, 153, 0.06);
   --accent-contrast: #0C0E0D;
 
+  --link: #34D399;
+  --link-hover: #6EE7B7;
+  --link-active: #34D399;
+  --status-dot: #34D399;
+
+  --hero-gradient: radial-gradient(
+    ellipse 56% 58% at 50% 56%,
+    rgba(52, 211, 153, 0.15) 0%,
+    rgba(52, 211, 153, 0.05) 48%,
+    transparent 74%
+  );
+
   --success: #34D399;
   --success-subtle: rgba(52, 211, 153, 0.12);
   --warning: #FBBF24;
@@ -120,44 +141,56 @@
 }
 
 /* ==========================================================================
-   THEME: LIGHT (Warm Stone & Deep Emerald)
+   THEME: LIGHT (Warm Editorial)
    ========================================================================== */
 [data-theme="light"] {
   color-scheme: light;
 
-  --bg: #FAFAF9;
-  --bg-subtle: #F5F5F4;
-  --surface: #FFFFFF;
-  --surface-raised: #F5F5F4;
-  --surface-hover: #E7E5E4;
+  --bg: #FFFFFF;
+  --bg-subtle: #F5F1EB;
+  --surface: #FAF8F5;
+  --surface-raised: #F3EFE9;
+  --surface-hover: #ECE7E0;
 
-  --border: #E7E5E4;
-  --border-subtle: #E7E5E4;
-  --border-strong: #D6D3D1;
+  --border: #ECE7E0;
+  --border-subtle: #F0ECE5;
+  --border-strong: #D6CFC4;
 
-  --text: #1C1917;
-  --text-muted: #57534E;
-  --text-faint: #635E59;
+  --text: #0A0A0A;
+  --text-muted: #55504A;
+  --text-faint: #666059;
   --text-inverse: #FFFFFF;
 
-  --accent: #047857;
-  --accent-hover: #065F46;
-  --accent-subtle: rgba(4, 120, 87, 0.08);
-  --accent-muted: rgba(4, 120, 87, 0.22);
-  --accent-glow: rgba(4, 120, 87, 0.06);
+  --accent: #0A0A0A;
+  --accent-hover: #262320;
   --accent-contrast: #FFFFFF;
 
-  --success: #047857;
-  --success-subtle: rgba(4, 120, 87, 0.08);
+  --link: #B45309;
+  --link-hover: #92400E;
+  --link-active: #92400E;
+  --accent-subtle: rgba(180, 83, 9, 0.06);
+  --accent-muted: rgba(180, 83, 9, 0.24);
+  --accent-glow: rgba(180, 83, 9, 0.06);
+  --status-dot: #F97316;
+
+  --hero-gradient: radial-gradient(
+    ellipse 64% 60% at 50% 56%,
+    #FFE0C4 0%,
+    #FFEDB0 42%,
+    #FFFFFF 76%
+  );
+
+  --success: #B45309;
+  --success-subtle: rgba(180, 83, 9, 0.08);
   --warning: #B45309;
   --warning-subtle: rgba(180, 83, 9, 0.08);
   --error: #B91C1C;
   --error-subtle: rgba(185, 28, 28, 0.08);
   --danger: var(--error);
 
-  --backdrop: rgba(28, 25, 23, 0.55);
-  --header-bg: rgba(255, 255, 255, 0.78);
-  --header-bg-scrolled: rgba(255, 255, 255, 0.94);
+  --backdrop: rgba(10, 10, 10, 0.45);
+  --header-bg: rgba(250, 248, 245, 0.78);
+  --header-bg-scrolled: rgba(250, 248, 245, 0.94);
   --shadow-sm: none;
-  --shadow-md: 0 1px 3px rgba(28, 25, 23, 0.08);
+  --shadow-md: 0 2px 10px rgba(10, 10, 10, 0.07);
 }

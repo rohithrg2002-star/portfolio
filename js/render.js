@@ -140,7 +140,7 @@ export function applyFeatureFlags(flags) {
     const heroProjectsBtn = document.getElementById('hero-projects-btn');
     if (heroProjectsBtn) heroProjectsBtn.style.display = f.heroProjectsBtn !== false ? '' : 'none';
 
-    document.querySelectorAll('a[download][href*="resume"], #hero-resume-btn, #header-resume-btn, #mobile-resume-btn').forEach(a => {
+    document.querySelectorAll('a[download][href*="resume"], #header-resume-btn, #mobile-resume-btn').forEach(a => {
       a.style.display = f.resumeDownload !== false ? '' : 'none';
     });
 
@@ -180,8 +180,24 @@ export function applyFeatureFlags(flags) {
 function renderHero(content) {
   const { profile = {}, hero = {} } = content;
 
-  const titleEl = document.querySelector('.hero-title');
-  if (titleEl && profile.name) titleEl.textContent = profile.name;
+  const fullName = String(profile.name || '').trim();
+  const [firstName = '', ...restParts] = fullName ? fullName.split(/\s+/) : [];
+  const restName = restParts.length ? ` ${restParts.join(' ')}` : '';
+
+  const firstEl = document.getElementById('hero-first-name');
+  if (firstEl && firstName) firstEl.textContent = firstName;
+
+  const lastEl = document.getElementById('hero-last-name');
+  if (lastEl) lastEl.textContent = restName;
+
+  const greetLeft = document.getElementById('hero-greeting-left');
+  if (greetLeft && hero.greetingLeft) greetLeft.textContent = hero.greetingLeft;
+
+  const greetRight = document.getElementById('hero-greeting-right');
+  if (greetRight && hero.greetingRight) greetRight.textContent = hero.greetingRight;
+
+  const kickerEl = document.getElementById('hero-kicker');
+  if (kickerEl && hero.kicker) kickerEl.textContent = hero.kicker;
 
   const roleEl = document.querySelector('.hero-role');
   if (roleEl && (profile.roleTag || profile.title)) {
@@ -203,14 +219,20 @@ function renderHero(content) {
   const projBtnText = document.querySelector('#hero-projects-btn span');
   if (projBtnText && hero.projectsCtaText) projBtnText.textContent = hero.projectsCtaText;
 
-  const resumeHref = profile.resumeUrl ? sanitizeUrl(profile.resumeUrl, 'assets/resume.pdf') : '';
-  const resumeBtn = document.getElementById('hero-resume-btn');
-  if (resumeBtn) {
-    if (resumeHref) resumeBtn.href = resumeHref;
-    const resSpan = resumeBtn.querySelector('span');
-    if (resSpan && hero.resumeCtaText) resSpan.textContent = hero.resumeCtaText;
+  const heroPhoto = document.getElementById('hero-photo');
+  if (heroPhoto) {
+    const heroPhotoSrc = hero.photo || profile.photo || 'assets/images/hero-placeholder.svg';
+    heroPhoto.src = sanitizeUrl(heroPhotoSrc, 'assets/images/hero-placeholder.svg');
+    if (profile.name) heroPhoto.alt = profile.name;
   }
 
+  const heroContactBtn = document.getElementById('hero-contact-btn');
+  if (heroContactBtn) {
+    const contactSpan = heroContactBtn.querySelector('span');
+    if (contactSpan && hero.contactCtaText) contactSpan.textContent = hero.contactCtaText;
+  }
+
+  const resumeHref = profile.resumeUrl ? sanitizeUrl(profile.resumeUrl, 'assets/resume.pdf') : '';
   ['header-resume-btn', 'mobile-resume-btn'].forEach(id => {
     const btn = document.getElementById(id);
     if (btn && resumeHref) btn.href = resumeHref;
@@ -234,22 +256,23 @@ function renderAbout(content) {
   const container = document.getElementById('about-content');
   if (!container || !content.about) return;
 
-  const { paragraphs = [] } = content.about;
+  const { paragraphs = [], chips = [] } = content.about;
   const bioHtml = paragraphs.map(p => `<p>${escapeHtml(p)}</p>`).join('');
+  const chipsHtml = chips.length
+    ? `<div class="about-chips">${chips.map(c => `<span class="tech-chip">${escapeHtml(c)}</span>`).join('')}</div>`
+    : '';
 
   const location = content.profile?.location
     ? `<span><strong>Location</strong> ${escapeHtml(content.profile.location)}</span>`
-    : '';
-  const availability = content.profile?.availability
-    ? `<span><strong>Status</strong> ${escapeHtml(content.profile.availability)}</span>`
     : '';
 
   container.innerHTML = `
     <div class="about-layout">
       <div class="about-bio">
         ${bioHtml}
+        ${chipsHtml}
       </div>
-      ${(location || availability) ? `<div class="about-meta">${location}${availability}</div>` : ''}
+      ${location ? `<div class="about-meta">${location}</div>` : ''}
     </div>
   `;
 }
