@@ -19,12 +19,18 @@ export const CONTENT = {
     email: "alex.carter.dev@example.com",
     github: "https://github.com",
     linkedin: "https://linkedin.com",
-    resumeUrl: "assets/resume.pdf"
+    resumeUrl: "assets/resume.pdf",
+    photo: "assets/images/profile.jpg"
   },
 
   hero: {
+    greetingLeft: "Hey,",
+    greetingRight: "there",
+    kicker: "I AM",
+    photo: "assets/images/hero-placeholder.svg",
     valueProp: "I design and ship scalable ERP, backend, and cloud infrastructure.",
     projectsCtaText: "View Projects",
+    contactCtaText: "Contact Me",
     resumeCtaText: "Resume"
   },
 
@@ -38,9 +44,10 @@ export const CONTENT = {
 
   about: {
     paragraphs: [
-      "Over the past 8+ years, I have architected and deployed production systems across enterprise resource planning, distributed databases, and cloud infrastructure. My work centers on building resilient backend architectures that remain predictable under heavy transactional load.",
-      "Specializing in Frappe/ERPNext customization, high-performance Python/Go backends, and automated Kubernetes orchestration, I bridge product vision with rigorous systems engineering—ensuring clean abstractions, verifiable observability, and long-term maintainability."
-    ]
+      "Over the past 8+ years, I have built and deployed production systems across ERP platforms, distributed databases, and cloud infrastructure that stay predictable under heavy transactional load.",
+      "I specialize in Frappe/ERPNext customization, Python/Go backends, and automated Kubernetes orchestration, focusing on clean abstractions, observability, and long-term maintainability."
+    ],
+    chips: ["Python", "Frappe", "ERPNext", "JavaScript"]
   },
 
   experience: [

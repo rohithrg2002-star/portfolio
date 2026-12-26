@@ -156,7 +156,8 @@ function initNavIndicator() {
     });
   });
 
-  window.addEventListener('resize', moveIndicator, { passive: true });
+  window.addEventListener('resize', () => requestAnimationFrame(moveIndicator), { passive: true });
+  window.addEventListener('load', () => requestAnimationFrame(moveIndicator), { once: true });
   document.fonts?.ready?.then(() => requestAnimationFrame(moveIndicator));
   requestAnimationFrame(moveIndicator);
 }
@@ -281,6 +282,7 @@ function getSectionRevealTargets(sectionEl) {
   if (sectionEl.id === 'about') {
     items = [
       ...sectionEl.querySelectorAll('.about-bio p'),
+      ...sectionEl.querySelectorAll('.about-chips'),
       ...sectionEl.querySelectorAll('.about-meta')
     ];
   } else if (sectionEl.id === 'experience') {

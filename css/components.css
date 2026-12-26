@@ -76,8 +76,8 @@
 }
 
 .btn-secondary:focus-visible {
-  border-color: var(--accent);
-  color: var(--accent);
+  border-color: var(--link);
+  color: var(--link);
 }
 
 .btn-ghost:focus-visible {
@@ -104,8 +104,8 @@
   }
 
   .btn-secondary:hover {
-    border-color: var(--accent);
-    color: var(--accent);
+    border-color: var(--link);
+    color: var(--link);
   }
 
   .btn-ghost:hover {
@@ -148,7 +148,7 @@
   width: 7px;
   height: 7px;
   border-radius: var(--radius-full);
-  background-color: var(--success);
+  background-color: var(--status-dot);
   display: inline-block;
   flex-shrink: 0;
 }
@@ -169,14 +169,14 @@
 }
 
 .tech-chip:focus-visible {
-  border-color: var(--accent);
-  color: var(--accent);
+  border-color: var(--link);
+  color: var(--link);
 }
 
 @media (hover: hover) {
   .tech-chip:hover {
-    border-color: var(--accent);
-    color: var(--accent);
+    border-color: var(--link);
+    color: var(--link);
   }
 }
 
