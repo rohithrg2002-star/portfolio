@@ -43,6 +43,10 @@
   border-color: var(--border);
 }
 
+[data-theme="light"] .btn-secondary {
+  background-color: var(--surface-card);
+}
+
 .btn-ghost {
   background-color: transparent;
   color: var(--text-muted);
