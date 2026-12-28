@@ -1044,7 +1044,7 @@ html.is-view-transitioning .modal-dialog {
   flex-direction: column;
   gap: var(--space-3);
   padding: var(--space-5);
-  background-color: var(--bg);
+  background-color: var(--surface-card);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   font-size: var(--text-sm);
@@ -1071,7 +1071,7 @@ html.is-view-transitioning .modal-dialog {
   display: grid;
   grid-template-columns: 1fr;
   gap: var(--space-4);
-  background-color: var(--bg);
+  background-color: var(--surface-card);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   padding: var(--space-6);
@@ -1190,7 +1190,7 @@ html.is-view-transitioning .modal-dialog {
   font-size: var(--text-xs);
   line-height: var(--leading-snug);
   color: var(--text-muted);
-  background-color: var(--bg);
+  background-color: var(--surface-card);
   border: 1px solid var(--border);
   border-radius: var(--radius-full);
   cursor: pointer;
@@ -1238,7 +1238,7 @@ html.is-view-transitioning .modal-dialog {
 }
 
 .project-card {
-  background-color: var(--bg);
+  background-color: var(--surface-card);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   overflow: hidden;
@@ -1421,7 +1421,7 @@ html.is-view-transitioning .modal-dialog {
   flex-direction: column;
   gap: var(--space-3);
   padding: var(--space-5);
-  background-color: var(--bg);
+  background-color: var(--surface-card);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   transition: border-color var(--transition-fast);
@@ -1460,7 +1460,7 @@ html.is-view-transitioning .modal-dialog {
    CONTACT SECTION (DIRECT MAILTO + COPY)
    ========================================================================== */
 .contact-card {
-  background-color: var(--bg);
+  background-color: var(--surface-card);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   padding: var(--space-6);

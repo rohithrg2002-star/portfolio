@@ -412,7 +412,7 @@
 .admin-textarea,
 .admin-select {
   width: 100%;
-  background-color: var(--surface-raised);
+  background-color: var(--input-bg);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   padding: 0.65rem 0.85rem;
