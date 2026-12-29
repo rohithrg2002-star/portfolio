@@ -27,7 +27,7 @@ export const CONTENT = {
     greetingLeft: "Hey,",
     greetingRight: "there",
     kicker: "I AM",
-    photo: "assets/images/hero-placeholder.svg",
+    photo: "assets/images/hero.png",
     valueProp: "I design and ship scalable ERP, backend, and cloud infrastructure.",
     projectsCtaText: "View Projects",
     contactCtaText: "Contact Me",

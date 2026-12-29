@@ -221,8 +221,8 @@ function renderHero(content) {
 
   const heroPhoto = document.getElementById('hero-photo');
   if (heroPhoto) {
-    const heroPhotoSrc = hero.photo || profile.photo || 'assets/images/hero-placeholder.svg';
-    heroPhoto.src = sanitizeUrl(heroPhotoSrc, 'assets/images/hero-placeholder.svg');
+    const heroPhotoSrc = hero.photo || profile.photo || 'assets/images/hero.png';
+    heroPhoto.src = sanitizeUrl(heroPhotoSrc, 'assets/images/hero.png');
     if (profile.name) heroPhoto.alt = profile.name;
   }
 

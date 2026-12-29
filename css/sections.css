@@ -673,6 +673,7 @@ html.is-view-transitioning .modal-dialog {
 
 @media (min-width: 768px) {
   .hero-section {
+    padding-top: calc(var(--header-top-offset) + env(safe-area-inset-top, 0px) + var(--header-height-mobile) + var(--space-8));
     padding-left: var(--space-8);
     padding-right: var(--space-8);
     padding-bottom: var(--space-12);
@@ -686,8 +687,8 @@ html.is-view-transitioning .modal-dialog {
 
 @media (min-width: 900px) {
   .hero-section {
-    padding-top: calc(var(--header-top-offset) + env(safe-area-inset-top, 0px) + var(--header-height) + var(--space-6));
-    padding-bottom: var(--space-14, 3.5rem);
+    padding-top: calc(var(--header-top-offset) + env(safe-area-inset-top, 0px) + var(--header-height) + var(--space-8));
+    padding-bottom: var(--space-12);
   }
 }
 
@@ -710,18 +711,19 @@ html.is-view-transitioning .modal-dialog {
   text-align: center;
   gap: var(--space-4);
   padding-top: var(--space-2);
-  padding-bottom: var(--space-6);
+  padding-bottom: 0;
   overflow: clip;
 }
 
-/* Soft theme-aware gradient glow behind the cut-out portrait */
+/* Soft round theme-aware glow centred behind head and shoulders */
 .hero-stage::before {
   content: '';
   position: absolute;
   left: 50%;
-  top: 46%;
-  width: min(88vw, 620px);
+  top: 44%;
+  width: min(88vw, 520px);
   height: min(88vw, 520px);
+  border-radius: var(--radius-full);
   transform: translate(-50%, -50%);
   background: var(--hero-gradient);
   pointer-events: none;
@@ -759,22 +761,28 @@ html.is-view-transitioning .modal-dialog {
   order: 3;
   position: relative;
   z-index: 2;
-  width: min(74vw, 290px);
-  aspect-ratio: 4 / 5;
+  width: min(90%, 276px);
+  aspect-ratio: 1140 / 1356; /* 82% of hero.png height (hides lower 18% of crossed arms) */
+  overflow: hidden;
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: center;
   pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 82%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 82%, transparent 100%);
   animation: heroFadeUp var(--duration-slow) var(--ease-smooth) 100ms both;
 }
 
 .hero-photo {
+  display: block;
   width: 100%;
-  height: 100%;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  flex-shrink: 0;
   object-fit: contain;
-  object-position: bottom center;
-  -webkit-mask-image: linear-gradient(to bottom, #000 68%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 68%, transparent 100%);
+  object-position: top center;
+  filter: brightness(1.03) contrast(1.02) saturate(0.98);
 }
 
 .hero-headline {
@@ -835,7 +843,7 @@ html.is-view-transitioning .modal-dialog {
   color: var(--text-muted);
   line-height: var(--leading-relaxed);
   max-width: 34ch;
-  margin: 0;
+  margin: 0 0 var(--space-5);
   animation: heroFadeUp var(--duration-slow) var(--ease-smooth) 300ms both;
 }
 
@@ -847,28 +855,43 @@ html.is-view-transitioning .modal-dialog {
     grid-template-rows: auto 1fr auto;
     align-items: end;
     text-align: left;
-    min-height: clamp(460px, 64vh, 620px);
-    padding-top: var(--space-4);
+    height: 470px; /* 76px top meta row + 394px cropped portrait wrapper (82% of 480px) */
+    padding-top: 0;
     padding-bottom: 0;
     gap: 0;
   }
 
   .hero-stage::before {
-    top: 56%;
-    width: min(70vw, 700px);
-    height: min(62vw, 560px);
+    top: auto;
+    bottom: 215px;
+    width: 440px;
+    height: 440px;
+    transform: translate(-50%, 50%);
   }
 
+  /* Equal gap from centre of head, aligned at eye level (~18% down from 480px portrait top) */
   .hero-greeting {
     position: absolute;
-    top: clamp(8px, 2vw, 24px);
+    top: calc(100% - 394px + 86px - 0.52em);
     left: 0;
     right: 0;
-    justify-content: center;
-    gap: clamp(180px, 26vw, 390px);
-    font-size: clamp(4.25rem, 10vw, 9rem);
-    line-height: 0.88;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 170px;
+    align-items: baseline;
+    font-size: clamp(4rem, 8.5vw, 5.5rem);
+    line-height: 0.9;
     pointer-events: none;
+  }
+
+  .hero-greeting-left {
+    justify-self: end;
+    text-align: right;
+  }
+
+  .hero-greeting-right {
+    justify-self: start;
+    text-align: left;
   }
 
   .hero-media {
@@ -877,33 +900,36 @@ html.is-view-transitioning .modal-dialog {
     left: 0;
     right: 0;
     margin-inline: auto;
+    height: 394px; /* 82% of 480px: lower 18% of crossed arms hidden */
     width: auto;
-    height: 82%;
-    max-width: 38vw;
-    aspect-ratio: 4 / 5;
+    aspect-ratio: auto;
+    max-width: none;
   }
 
   .hero-photo {
-    -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 99%);
-    mask-image: linear-gradient(to bottom, #000 62%, transparent 99%);
+    height: 480px;
+    width: auto;
+    max-height: none;
+    max-width: none;
   }
 
+  /* Keep badge & specialties in a clear top row on 768–1023px so they never overlap the sleeves */
   .hero-status-pill {
-    grid-column: 1;
-    grid-row: 2;
+    grid-column: 1 / 2;
+    grid-row: 1;
     justify-self: start;
-    align-self: center;
-    padding-top: clamp(24px, 4vw, 56px);
+    align-self: start;
+    margin-top: 0;
   }
 
   .hero-specialties {
-    grid-column: 3;
-    grid-row: 2;
+    grid-column: 2 / -1;
+    grid-row: 1;
     justify-self: end;
-    align-self: center;
+    align-self: start;
     text-align: right;
-    max-width: 24ch;
-    padding-top: clamp(24px, 4vw, 56px);
+    max-width: 30ch;
+    margin: 0;
   }
 
   .hero-headline {
@@ -914,7 +940,7 @@ html.is-view-transitioning .modal-dialog {
     align-items: flex-end;
     text-align: left;
     gap: var(--space-6);
-    padding-bottom: clamp(16px, 2.5vw, 32px);
+    padding-bottom: clamp(18px, 2.5vw, 32px);
     pointer-events: none;
   }
 
@@ -924,26 +950,68 @@ html.is-view-transitioning .modal-dialog {
   }
 
   .hero-kicker {
-    font-size: clamp(1.1rem, 2.1vw, 1.85rem);
+    font-size: clamp(1.1rem, 2vw, 1.75rem);
   }
 
   .hero-first-name {
-    font-size: clamp(4.5rem, 10.5vw, 9.25rem);
+    font-size: clamp(4rem, 9vw, 8.25rem);
   }
 
   .hero-role-editorial {
-    font-size: clamp(1.2rem, 2.4vw, 2.1rem);
+    font-size: clamp(0.95rem, 1.75vw, 1.2rem);
     text-align: right;
-    max-width: 18ch;
+    max-width: 13ch;
     color: var(--text);
     text-shadow: 0 2px 18px color-mix(in srgb, var(--bg) 82%, transparent);
   }
 }
 
 @media (min-width: 1024px) {
+  .hero-stage {
+    height: 476px; /* 82% of 580px portrait: removes empty headroom above hair */
+  }
+
+  .hero-role-editorial {
+    font-size: clamp(1.05rem, 2.1vw, 1.95rem);
+    max-width: 17ch;
+  }
+
+  .hero-stage::before {
+    top: 46%;
+    bottom: auto;
+    width: 560px;
+    height: 560px;
+    transform: translate(-50%, -50%);
+  }
+
   .hero-media {
-    height: 92%;
-    max-width: 46vw;
+    height: 476px; /* 82% of 580px */
+  }
+
+  .hero-photo {
+    height: 580px;
+    width: auto;
+  }
+
+  .hero-greeting {
+    top: calc(104px - 0.54em); /* 18% of 580px = 104px down from top = eye level */
+    column-gap: 240px;
+    font-size: clamp(5.5rem, 9vw, 8.5rem);
+  }
+
+  .hero-status-pill {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: center;
+    padding-top: 88px;
+  }
+
+  .hero-specialties {
+    grid-column: 3;
+    grid-row: 2;
+    align-self: center;
+    max-width: 22ch;
+    padding-top: 88px;
   }
 }
 
